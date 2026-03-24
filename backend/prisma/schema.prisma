@@ -1,0 +1,598 @@
+// ============================================================================
+// POSTapHoa - Phần mềm quản lý bán tạp hoá / POS
+// Schema: Production-ready
+// Stack: NestJS + Prisma + PostgreSQL
+// ============================================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres"]
+  binaryTargets   = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum UserRole {
+  OWNER
+  CASHIER
+  STOCK_KEEPER
+  ACCOUNTANT
+
+  @@map("user_role")
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  CONFIRMED
+  RECEIVED
+  CANCELLED
+
+  @@map("purchase_order_status")
+}
+
+enum SaleStatus {
+  COMPLETED
+  RETURNED
+  CANCELLED
+
+  @@map("sale_status")
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  MIXED
+
+  @@map("payment_method")
+}
+
+enum InventoryTransactionType {
+  PURCHASE_IN
+  PURCHASE_RETURN
+  SALE_OUT
+  SALE_RETURN
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  STOCKTAKE
+
+  @@map("inventory_transaction_type")
+}
+
+enum PartyType {
+  CUSTOMER
+  SUPPLIER
+
+  @@map("party_type")
+}
+
+enum DebtTransactionType {
+  SALE_DEBT
+  PURCHASE_DEBT
+  PAYMENT_IN
+  PAYMENT_OUT
+  ADJUSTMENT
+
+  @@map("debt_transaction_type")
+}
+
+enum PaymentType {
+  PAYMENT_IN
+  PAYMENT_OUT
+
+  @@map("payment_type")
+}
+
+enum PaymentPartyMethod {
+  CASH
+  TRANSFER
+
+  @@map("payment_party_method")
+}
+
+enum StockAdjustmentType {
+  STOCKTAKE
+  ADJUSTMENT
+
+  @@map("stock_adjustment_type")
+}
+
+enum StockAdjustmentStatus {
+  DRAFT
+  CONFIRMED
+  CANCELLED
+
+  @@map("stock_adjustment_status")
+}
+
+// ============================================================================
+// AUTH & USERS
+// ============================================================================
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  fullName     String   @map("full_name") @db.VarChar(100)
+  phone        String?  @db.VarChar(20)
+  role         UserRole @default(CASHIER)
+  isActive     Boolean  @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  refreshTokens         RefreshToken[]
+  createdPurchaseOrders PurchaseOrder[]        @relation("PurchaseOrderCreator")
+  createdSales          Sale[]                 @relation("SaleCreator")
+  createdPayments       Payment[]              @relation("PaymentCreator")
+  inventoryTransactions InventoryTransaction[] @relation("InventoryTransactionCreator")
+  debtTransactions      DebtTransaction[]      @relation("DebtTransactionCreator")
+  stockAdjustments      StockAdjustment[]      @relation("StockAdjustmentCreator")
+
+  @@index([email])
+  @@index([role])
+  @@index([isActive])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique @db.VarChar(500)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// ============================================================================
+// PRODUCTS & CATEGORIES
+// ============================================================================
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  parentId    String?  @map("parent_id") @db.Uuid
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations (self-referencing tree)
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryTree")
+  products Product[]
+
+  @@index([parentId])
+  @@index([slug])
+  @@index([sortOrder])
+  @@map("categories")
+}
+
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  sku         String   @unique @db.VarChar(50)
+  barcode     String?  @unique @db.VarChar(50)
+  name        String   @db.VarChar(200)
+  slug        String   @unique @db.VarChar(200)
+  description String?  @db.Text
+  categoryId  String?  @map("category_id") @db.Uuid
+  baseUnit    String   @map("base_unit") @db.VarChar(20) // đơn vị gốc: LON, CÁI, KG...
+  imageUrl    String?  @map("image_url") @db.VarChar(500)
+  isActive    Boolean  @default(true) @map("is_active")
+  minStock    Decimal  @default(0) @map("min_stock") @db.Decimal(15, 4)
+  maxStock    Decimal? @map("max_stock") @db.Decimal(15, 4)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  category              Category?              @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  units                 ProductUnit[]
+  inventory             Inventory?
+  inventoryTransactions InventoryTransaction[]
+  purchaseOrderItems    PurchaseOrderItem[]
+  saleItems             SaleItem[]
+  stockAdjustmentItems  StockAdjustmentItem[]
+
+  @@index([categoryId])
+  @@index([name])
+  @@index([sku])
+  @@index([barcode])
+  @@index([isActive])
+  @@map("products")
+}
+
+/// Đơn vị bán của sản phẩm. Ví dụ: Coca có LON (x1), LỐC (x6), THÙNG (x24)
+model ProductUnit {
+  id             String   @id @default(uuid()) @db.Uuid
+  productId      String   @map("product_id") @db.Uuid
+  unitName       String   @map("unit_name") @db.VarChar(20) // LON, LỐC, THÙNG
+  conversionRate Decimal  @map("conversion_rate") @db.Decimal(15, 4) // số đơn vị gốc = 1 đơn vị này
+  barcode        String?  @unique @db.VarChar(50) // barcode riêng cho từng đơn vị
+  salePrice      Decimal  @map("sale_price") @db.Decimal(15, 2) // giá bán
+  isDefault      Boolean  @default(false) @map("is_default")
+  isActive       Boolean  @default(true) @map("is_active")
+  sortOrder      Int      @default(0) @map("sort_order")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  product            Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  purchaseOrderItems PurchaseOrderItem[]
+  saleItems          SaleItem[]
+
+  @@unique([productId, unitName])
+  @@index([productId])
+  @@index([barcode])
+  @@index([isActive])
+  @@map("product_units")
+}
+
+// ============================================================================
+// INVENTORY
+// ============================================================================
+
+/// Tồn kho hiện tại - denormalized cho query nhanh, source of truth là inventory_transactions
+model Inventory {
+  id             String   @id @default(uuid()) @db.Uuid
+  productId      String   @unique @map("product_id") @db.Uuid
+  quantity       Decimal  @default(0) @db.Decimal(15, 4) // tồn kho theo đơn vị gốc
+  costPrice      Decimal  @default(0) @map("cost_price") @db.Decimal(15, 4) // giá vốn TB (MAC) theo đơn vị gốc
+  totalCostValue Decimal  @default(0) @map("total_cost_value") @db.Decimal(15, 2) // = quantity × costPrice
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("inventory")
+}
+
+/// Sổ kho: ghi lại MỌI biến động tồn kho (immutable ledger)
+model InventoryTransaction {
+  id              String                   @id @default(uuid()) @db.Uuid
+  productId       String                   @map("product_id") @db.Uuid
+  transactionType InventoryTransactionType  @map("transaction_type")
+  referenceType   String                   @map("reference_type") @db.VarChar(50) // PurchaseOrder, Sale, StockAdjustment
+  referenceId     String                   @map("reference_id") @db.Uuid
+  quantityChange  Decimal                  @map("quantity_change") @db.Decimal(15, 4) // +nhập / -xuất
+  unitCost        Decimal                  @map("unit_cost") @db.Decimal(15, 4)
+  quantityBefore  Decimal                  @map("quantity_before") @db.Decimal(15, 4)
+  quantityAfter   Decimal                  @map("quantity_after") @db.Decimal(15, 4)
+  costBefore      Decimal                  @map("cost_before") @db.Decimal(15, 4) // giá vốn TB trước
+  costAfter       Decimal                  @map("cost_after") @db.Decimal(15, 4) // giá vốn TB sau
+  note            String?                  @db.Text
+  createdBy       String                   @map("created_by") @db.Uuid
+  createdAt       DateTime                 @default(now()) @map("created_at")
+
+  // Relations
+  product Product @relation(fields: [productId], references: [id])
+  creator User    @relation("InventoryTransactionCreator", fields: [createdBy], references: [id])
+
+  @@index([productId])
+  @@index([transactionType])
+  @@index([referenceType, referenceId])
+  @@index([createdAt])
+  @@index([productId, createdAt])
+  @@map("inventory_transactions")
+}
+
+// ============================================================================
+// CUSTOMERS & SUPPLIERS
+// ============================================================================
+
+model Customer {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(20) // KH001
+  name        String   @db.VarChar(200)
+  phone       String?  @db.VarChar(20)
+  email       String?  @db.VarChar(255)
+  address     String?  @db.Text
+  debtLimit   Decimal  @default(0) @map("debt_limit") @db.Decimal(15, 2)
+  currentDebt Decimal  @default(0) @map("current_debt") @db.Decimal(15, 2) // denormalized
+  note        String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  sales Sale[]
+
+  @@index([code])
+  @@index([name])
+  @@index([phone])
+  @@index([isActive])
+  @@map("customers")
+}
+
+model Supplier {
+  id            String   @id @default(uuid()) @db.Uuid
+  code          String   @unique @db.VarChar(20) // NCC001
+  name          String   @db.VarChar(200)
+  phone         String?  @db.VarChar(20)
+  email         String?  @db.VarChar(255)
+  address       String?  @db.Text
+  contactPerson String?  @map("contact_person") @db.VarChar(100)
+  taxCode       String?  @map("tax_code") @db.VarChar(20)
+  currentDebt   Decimal  @default(0) @map("current_debt") @db.Decimal(15, 2) // denormalized
+  note          String?  @db.Text
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  purchaseOrders PurchaseOrder[]
+
+  @@index([code])
+  @@index([name])
+  @@index([isActive])
+  @@map("suppliers")
+}
+
+// ============================================================================
+// PURCHASE ORDERS (NHẬP HÀNG)
+// ============================================================================
+
+model PurchaseOrder {
+  id          String              @id @default(uuid()) @db.Uuid
+  code        String              @unique @db.VarChar(20) // PO-20260324-001
+  supplierId  String              @map("supplier_id") @db.Uuid
+  status      PurchaseOrderStatus @default(DRAFT)
+  totalAmount Decimal             @default(0) @map("total_amount") @db.Decimal(15, 2)
+  paidAmount  Decimal             @default(0) @map("paid_amount") @db.Decimal(15, 2)
+  debtAmount  Decimal             @default(0) @map("debt_amount") @db.Decimal(15, 2) // = total - paid
+  note        String?             @db.Text
+  orderDate   DateTime            @map("order_date") @db.Date
+  receivedDate DateTime?          @map("received_date") @db.Date
+  createdBy   String              @map("created_by") @db.Uuid
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+
+  // Relations
+  supplier Supplier            @relation(fields: [supplierId], references: [id])
+  creator  User                @relation("PurchaseOrderCreator", fields: [createdBy], references: [id])
+  items    PurchaseOrderItem[]
+
+  @@index([supplierId])
+  @@index([status])
+  @@index([orderDate])
+  @@index([code])
+  @@index([createdAt])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id              String  @id @default(uuid()) @db.Uuid
+  purchaseOrderId String  @map("purchase_order_id") @db.Uuid
+  productId       String  @map("product_id") @db.Uuid
+  productUnitId   String  @map("product_unit_id") @db.Uuid
+  unitName        String  @map("unit_name") @db.VarChar(20) // snapshot
+  conversionRate  Decimal @map("conversion_rate") @db.Decimal(15, 4) // snapshot
+  quantity        Decimal @db.Decimal(15, 4) // SL theo đơn vị nhập
+  unitPrice       Decimal @map("unit_price") @db.Decimal(15, 2) // giá nhập theo đơn vị nhập
+  baseQuantity    Decimal @map("base_quantity") @db.Decimal(15, 4) // = quantity × conversionRate
+  baseUnitCost    Decimal @map("base_unit_cost") @db.Decimal(15, 4) // = unitPrice / conversionRate
+  totalAmount     Decimal @map("total_amount") @db.Decimal(15, 2) // = quantity × unitPrice
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  // Relations
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id])
+  productUnit   ProductUnit   @relation(fields: [productUnitId], references: [id])
+
+  @@index([purchaseOrderId])
+  @@index([productId])
+  @@map("purchase_order_items")
+}
+
+// ============================================================================
+// SALES (BÁN HÀNG / POS)
+// ============================================================================
+
+model Sale {
+  id             String        @id @default(uuid()) @db.Uuid
+  code           String        @unique @db.VarChar(20) // HD-20260324-001
+  customerId     String?       @map("customer_id") @db.Uuid // null = khách lẻ
+  status         SaleStatus    @default(COMPLETED)
+  subtotal       Decimal       @default(0) @db.Decimal(15, 2)
+  discountAmount Decimal       @default(0) @map("discount_amount") @db.Decimal(15, 2)
+  totalAmount    Decimal       @default(0) @map("total_amount") @db.Decimal(15, 2) // = subtotal - discount
+  paidAmount     Decimal       @default(0) @map("paid_amount") @db.Decimal(15, 2)
+  debtAmount     Decimal       @default(0) @map("debt_amount") @db.Decimal(15, 2) // = total - paid
+  paymentMethod  PaymentMethod @default(CASH) @map("payment_method")
+  totalCost      Decimal       @default(0) @map("total_cost") @db.Decimal(15, 2) // tổng giá vốn (snapshot)
+  profit         Decimal       @default(0) @db.Decimal(15, 2) // = totalAmount - totalCost
+  note           String?       @db.Text
+  soldAt         DateTime      @default(now()) @map("sold_at")
+  createdBy      String        @map("created_by") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  customer Customer? @relation(fields: [customerId], references: [id])
+  creator  User      @relation("SaleCreator", fields: [createdBy], references: [id])
+  items    SaleItem[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([soldAt])
+  @@index([code])
+  @@index([createdBy])
+  @@index([createdAt])
+  @@index([soldAt, status]) // báo cáo doanh thu
+  @@map("sales")
+}
+
+model SaleItem {
+  id                String  @id @default(uuid()) @db.Uuid
+  saleId            String  @map("sale_id") @db.Uuid
+  productId         String  @map("product_id") @db.Uuid
+  productUnitId     String  @map("product_unit_id") @db.Uuid
+  unitName          String  @map("unit_name") @db.VarChar(20) // snapshot
+  conversionRate    Decimal @map("conversion_rate") @db.Decimal(15, 4) // snapshot
+  quantity          Decimal @db.Decimal(15, 4) // SL theo đơn vị bán
+  unitPrice         Decimal @map("unit_price") @db.Decimal(15, 2) // giá bán theo đơn vị bán
+  discount          Decimal @default(0) @db.Decimal(15, 2)
+  baseQuantity      Decimal @map("base_quantity") @db.Decimal(15, 4) // = quantity × conversionRate
+  costPriceSnapshot Decimal @map("cost_price_snapshot") @db.Decimal(15, 4) // giá vốn TB tại thời điểm bán (đơn vị gốc)
+  totalCost         Decimal @map("total_cost") @db.Decimal(15, 2) // = baseQuantity × costPriceSnapshot
+  totalAmount       Decimal @map("total_amount") @db.Decimal(15, 2) // = (quantity × unitPrice) - discount
+  profit            Decimal @default(0) @db.Decimal(15, 2) // = totalAmount - totalCost
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  // Relations
+  sale        Sale        @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product     Product     @relation(fields: [productId], references: [id])
+  productUnit ProductUnit @relation(fields: [productUnitId], references: [id])
+
+  @@index([saleId])
+  @@index([productId])
+  @@index([productId, createdAt]) // báo cáo SP bán chạy
+  @@map("sale_items")
+}
+
+// ============================================================================
+// CÔNG NỢ (DEBT LEDGER)
+// ============================================================================
+
+/// Sổ công nợ: ghi lại MỌI biến động nợ KH/NCC (immutable ledger)
+model DebtTransaction {
+  id              String              @id @default(uuid()) @db.Uuid
+  partyType       PartyType           @map("party_type")
+  partyId         String              @map("party_id") @db.Uuid // customer_id hoặc supplier_id
+  transactionType DebtTransactionType @map("transaction_type")
+  referenceType   String?             @map("reference_type") @db.VarChar(50) // Sale, PurchaseOrder, Payment
+  referenceId     String?             @map("reference_id") @db.Uuid
+  amount          Decimal             @db.Decimal(15, 2) // + tăng nợ, - giảm nợ
+  balanceBefore   Decimal             @map("balance_before") @db.Decimal(15, 2)
+  balanceAfter    Decimal             @map("balance_after") @db.Decimal(15, 2)
+  note            String?             @db.Text
+  createdBy       String              @map("created_by") @db.Uuid
+  createdAt       DateTime            @default(now()) @map("created_at")
+
+  // Relations
+  creator User @relation("DebtTransactionCreator", fields: [createdBy], references: [id])
+
+  @@index([partyType, partyId])
+  @@index([transactionType])
+  @@index([referenceType, referenceId])
+  @@index([createdAt])
+  @@index([partyType, partyId, createdAt]) // lịch sử công nợ theo đối tác
+  @@map("debt_transactions")
+}
+
+// ============================================================================
+// PAYMENTS (PHIẾU THU / CHI)
+// ============================================================================
+
+model Payment {
+  id            String             @id @default(uuid()) @db.Uuid
+  code          String             @unique @db.VarChar(20) // PT-20260324-001 / PC-20260324-001
+  partyType     PartyType          @map("party_type")
+  partyId       String             @map("party_id") @db.Uuid
+  paymentType   PaymentType        @map("payment_type") // PAYMENT_IN = thu, PAYMENT_OUT = chi
+  amount        Decimal            @db.Decimal(15, 2)
+  paymentMethod PaymentPartyMethod @map("payment_method")
+  referenceType String?            @map("reference_type") @db.VarChar(50) // Sale, PurchaseOrder
+  referenceId   String?            @map("reference_id") @db.Uuid
+  note          String?            @db.Text
+  paymentDate   DateTime           @map("payment_date") @db.Date
+  createdBy     String             @map("created_by") @db.Uuid
+  createdAt     DateTime           @default(now()) @map("created_at")
+
+  // Relations
+  creator User @relation("PaymentCreator", fields: [createdBy], references: [id])
+
+  @@index([partyType, partyId])
+  @@index([paymentType])
+  @@index([paymentDate])
+  @@index([code])
+  @@index([createdAt])
+  @@map("payments")
+}
+
+// ============================================================================
+// STOCK ADJUSTMENTS (KIỂM KHO / ĐIỀU CHỈNH)
+// ============================================================================
+
+model StockAdjustment {
+  id          String                @id @default(uuid()) @db.Uuid
+  code        String                @unique @db.VarChar(20) // DCC-20260324-001
+  type        StockAdjustmentType
+  status      StockAdjustmentStatus @default(DRAFT)
+  reason      String?               @db.Text
+  createdBy   String                @map("created_by") @db.Uuid
+  confirmedAt DateTime?             @map("confirmed_at")
+  createdAt   DateTime              @default(now()) @map("created_at")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+
+  // Relations
+  creator User                  @relation("StockAdjustmentCreator", fields: [createdBy], references: [id])
+  items   StockAdjustmentItem[]
+
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+  @@map("stock_adjustments")
+}
+
+model StockAdjustmentItem {
+  id             String  @id @default(uuid()) @db.Uuid
+  adjustmentId   String  @map("adjustment_id") @db.Uuid
+  productId      String  @map("product_id") @db.Uuid
+  systemQuantity Decimal @map("system_quantity") @db.Decimal(15, 4)
+  actualQuantity Decimal @map("actual_quantity") @db.Decimal(15, 4)
+  difference     Decimal @db.Decimal(15, 4) // = actual - system
+  unitCost       Decimal @map("unit_cost") @db.Decimal(15, 4) // giá vốn tại thời điểm
+  note           String? @db.Text
+
+  // Relations
+  adjustment StockAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
+  product    Product         @relation(fields: [productId], references: [id])
+
+  @@index([adjustmentId])
+  @@index([productId])
+  @@map("stock_adjustment_items")
+}
+
+// ============================================================================
+// SETTINGS & UTILITIES
+// ============================================================================
+
+model StoreSetting {
+  id            String   @id @default(uuid()) @db.Uuid
+  storeName     String?  @map("store_name") @db.VarChar(200)
+  address       String?  @db.Text
+  phone         String?  @db.VarChar(20)
+  taxCode       String?  @map("tax_code") @db.VarChar(20)
+  logoUrl       String?  @map("logo_url") @db.VarChar(500)
+  receiptFooter String?  @map("receipt_footer") @db.Text
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("store_settings")
+}
+
+/// Bộ đếm tự động cho mã chứng từ (HD-YYYYMMDD-NNN, PO-YYYYMMDD-NNN, ...)
+model CodeSequence {
+  id            String   @id @default(uuid()) @db.Uuid
+  prefix        String   @db.VarChar(10) // HD, PO, PT, PC, DCC
+  currentDate   DateTime @map("current_date") @db.Date
+  currentNumber Int      @default(0) @map("current_number")
+
+  @@unique([prefix, currentDate])
+  @@map("code_sequences")
+}

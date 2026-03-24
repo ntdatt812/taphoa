@@ -1,0 +1,29 @@
+version: '3.9'
+
+# Development override - runs only PostgreSQL so you can run
+# backend and frontend locally with `npm run start:dev` / `npm run dev`
+#
+# Usage:
+#   docker compose -f docker-compose.dev.yml up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pos_postgres_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pos_db
+      POSTGRES_USER: posuser
+      POSTGRES_PASSWORD: pospass123
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U posuser -d pos_db']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata_dev:
