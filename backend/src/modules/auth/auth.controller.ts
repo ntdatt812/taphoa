@@ -26,7 +26,7 @@ interface AuthenticatedUser {
 }
 
 interface JwtUser {
-  userId: string;
+  id: string;
   email: string;
   role: string;
 }
@@ -57,7 +57,7 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   async logout(@CurrentUser() user: JwtUser) {
-    await this.authService.logout(user.userId);
+    await this.authService.logout(user.id);
     return { message: 'Đăng xuất thành công' };
   }
 
