@@ -31,7 +31,7 @@ export function ProductSearch({ searchInputRef }: ProductSearchProps) {
   }, [query]);
 
   const { data, isLoading, isFetching } = useSearchProducts(debouncedQuery, { limit: 24 });
-  const products = data?.data?.data ?? [];
+  const products = data?.data ?? [];
 
   const handleProductClick = (product: Product) => {
     const activeUnits = product.units.filter((u) => u.isActive);

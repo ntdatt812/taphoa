@@ -55,7 +55,7 @@ export default function PurchaseOrderNewPage() {
   const [productSearch, setProductSearch] = useState('');
   const [activeItemIndex, setActiveItemIndex] = useState<number | null>(null);
   const { data: searchData } = useSearchProducts(productSearch);
-  const searchResults: Product[] = searchData?.data?.data ?? [];
+  const searchResults: Product[] = searchData?.data ?? [];
 
   const {
     register,

@@ -19,6 +19,9 @@ import { ProductSearch } from '@/components/pos/product-search';
 import { CartPanel } from '@/components/pos/cart-panel';
 import { usePosStore } from '@/stores/pos-store';
 import { useAuthStore } from '@/stores/auth-store';
+import { useBarcodeScanner } from '@/hooks/use-barcode-scanner';
+import { productsService } from '@/services/products.service';
+import { toast } from 'sonner';
 
 export default function PosPage() {
   const searchInputRef = React.useRef<HTMLInputElement>(null);
@@ -26,8 +29,57 @@ export default function PosPage() {
   const [showClearConfirm, setShowClearConfirm] = React.useState(false);
   const [now, setNow] = React.useState(() => new Date().toISOString());
 
-  const { clearCart, cart, setPaymentMethod } = usePosStore();
+  const { clearCart, cart, setPaymentMethod, addToCart } = usePosStore();
   const { user } = useAuthStore();
+
+  // Barcode scanner integration
+  useBarcodeScanner({
+    onScan: async (barcode) => {
+      try {
+        const result = await productsService.search(barcode);
+        const products = result.data;
+
+        if (!products || products.length === 0) {
+          toast.error(`Không tìm thấy sản phẩm: ${barcode}`);
+          return;
+        }
+
+        // Find exact barcode match (product barcode or unit barcode)
+        const product = products[0];
+        const matchedUnit =
+          product.units.find((u) => u.barcode === barcode && u.isActive) ??
+          product.units.find((u) => u.isDefault && u.isActive) ??
+          product.units.find((u) => u.isActive);
+
+        if (!matchedUnit) {
+          toast.error(`Sản phẩm ${product.name} không có đơn vị bán`);
+          return;
+        }
+
+        const stock = product.inventory?.quantity ?? 0;
+        if (stock <= 0) {
+          toast.error(`${product.name} đã hết hàng`);
+          return;
+        }
+
+        addToCart({
+          productId: product.id,
+          productUnitId: matchedUnit.id,
+          productName: product.name,
+          unitName: matchedUnit.unitName,
+          conversionRate: matchedUnit.conversionRate,
+          unitPrice: matchedUnit.salePrice,
+          maxStock: stock,
+        });
+
+        toast.success(`${product.name} (${matchedUnit.unitName})`, {
+          duration: 1500,
+        });
+      } catch {
+        toast.error(`Lỗi quét barcode: ${barcode}`);
+      }
+    },
+  });
 
   // Update clock every minute
   React.useEffect(() => {
@@ -122,7 +174,7 @@ export default function PosPage() {
             </Button>
           )}
           <Button asChild variant="outline" size="sm" className="gap-1.5">
-            <Link href="/dashboard">
+            <Link href="/">
               <ArrowLeft className="h-4 w-4" />
               Thoát
             </Link>

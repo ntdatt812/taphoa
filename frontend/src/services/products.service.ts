@@ -45,7 +45,7 @@ export const productsService = {
 
   search(query: string, params?: PaginationParams) {
     return api
-      .get<ApiResponse<PaginatedResponse<Product>>>('/products/search', {
+      .get<ApiResponse<Product[]>>('/products/search', {
         params: { q: query, ...params },
       })
       .then((r) => r.data);
