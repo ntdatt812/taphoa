@@ -30,10 +30,10 @@ export default function ProfitReportPage() {
   const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
   const lastDay = today.toISOString().split('T')[0];
 
-  const [fromDate, setFromDate] = useState(firstDay);
-  const [toDate, setToDate] = useState(lastDay);
+  const [dateFrom, setDateFrom] = useState(firstDay);
+  const [dateTo, setDateTo] = useState(lastDay);
 
-  const { data, isLoading } = useProfit({ fromDate, toDate });
+  const { data, isLoading } = useProfit({ dateFrom, dateTo });
   const profits: RevenueData[] = data?.data ?? [];
 
   const totalRevenue = profits.reduce((s, r) => s + r.revenue, 0);
@@ -48,11 +48,11 @@ export default function ProfitReportPage() {
       <div className="flex flex-wrap gap-3 items-end">
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Từ ngày</Label>
-          <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-[140px]" />
+          <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-[140px]" />
         </div>
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Đến ngày</Label>
-          <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-[140px]" />
+          <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-[140px]" />
         </div>
       </div>
 

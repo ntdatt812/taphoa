@@ -41,11 +41,11 @@ export default function RevenueReportPage() {
   const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
   const lastDay = today.toISOString().split('T')[0];
 
-  const [fromDate, setFromDate] = useState(firstDay);
-  const [toDate, setToDate] = useState(lastDay);
-  const [period, setPeriod] = useState<'day' | 'week' | 'month'>('day');
+  const [dateFrom, setDateFrom] = useState(firstDay);
+  const [dateTo, setDateTo] = useState(lastDay);
+  const [groupBy, setGroupBy] = useState<'day' | 'week' | 'month'>('day');
 
-  const { data, isLoading } = useRevenue({ fromDate, toDate, period });
+  const { data, isLoading } = useRevenue({ dateFrom, dateTo, groupBy });
   const revenues: RevenueData[] = data?.data ?? [];
 
   const totalRevenue = revenues.reduce((s, r) => s + r.revenue, 0);
@@ -60,7 +60,7 @@ export default function RevenueReportPage() {
         <h1 className="text-2xl font-bold text-foreground">Báo cáo doanh thu</h1>
         <Button
           variant="outline"
-          onClick={() => downloadExcel(`/reports/export/revenue?dateFrom=${fromDate}&dateTo=${toDate}`, 'bao-cao-doanh-thu')}
+          onClick={() => downloadExcel(`/reports/export/revenue?dateFrom=${dateFrom}&dateTo=${dateTo}`, 'bao-cao-doanh-thu')}
         >
           <Download className="h-4 w-4 mr-2" />
           Xuất Excel
@@ -70,15 +70,15 @@ export default function RevenueReportPage() {
       <div className="flex flex-wrap gap-3 items-end">
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Từ ngày</Label>
-          <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-[140px]" />
+          <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-[140px]" />
         </div>
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Đến ngày</Label>
-          <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-[140px]" />
+          <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-[140px]" />
         </div>
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Nhóm theo</Label>
-          <Select value={period} onValueChange={(v) => setPeriod(v as typeof period)}>
+          <Select value={groupBy} onValueChange={(v) => setGroupBy(v as typeof groupBy)}>
             <SelectTrigger className="w-[120px]">
               <SelectValue />
             </SelectTrigger>

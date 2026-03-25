@@ -160,14 +160,14 @@ export default function DashboardPage() {
   const chartToDate = new Date().toISOString().split('T')[0];
 
   const { data: revenueData, isLoading: revenueLoading } = useRevenue(
-    { fromDate: chartFromDate, toDate: chartToDate, period: 'day' },
+    { dateFrom: chartFromDate, dateTo: chartToDate, groupBy: 'day' },
     { refetchInterval: REFETCH_INTERVAL },
   );
 
   // Top products today
   const todayDateStr = new Date().toISOString().split('T')[0];
   const { data: topProductsRes, isLoading: topProductsLoading } = useTopProducts(
-    { fromDate: todayDateStr, toDate: todayDateStr, limit: 5 },
+    { dateFrom: todayDateStr, dateTo: todayDateStr, limit: 5 },
     { refetchInterval: REFETCH_INTERVAL },
   );
 

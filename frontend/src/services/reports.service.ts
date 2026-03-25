@@ -2,9 +2,9 @@ import api from '@/lib/api';
 import { ApiResponse, DailySummary, RevenueData, TopProduct } from '@/types';
 
 export interface ReportDateParams {
-  fromDate?: string;
-  toDate?: string;
-  period?: 'day' | 'week' | 'month' | 'year';
+  dateFrom?: string;
+  dateTo?: string;
+  groupBy?: 'day' | 'week' | 'month';
 }
 
 export interface InventoryValueReport {
@@ -68,5 +68,9 @@ export const reportsService = {
     return api
       .get<ApiResponse<DailySummary[]>>('/reports/daily-summary', { params })
       .then((r) => r.data);
+  },
+
+  getEmployeePerformance(params?: { dateFrom?: string; dateTo?: string }) {
+    return api.get('/reports/employee-performance', { params }).then((r) => r.data);
   },
 };
