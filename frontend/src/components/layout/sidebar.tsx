@@ -21,7 +21,17 @@ import {
   UserCog,
   Settings,
   Store,
+  Bell,
+  Clock,
+  ScrollText,
+  Tag,
+  ListOrdered,
+  Star,
+  CalendarClock,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth-store';
 
@@ -57,6 +67,7 @@ const navGroups: NavGroup[] = [
       { label: 'Sản phẩm', href: '/products', icon: Package },
       { label: 'Danh mục', href: '/categories', icon: FolderTree },
       { label: 'Tồn kho', href: '/inventory', icon: Warehouse },
+      { label: 'Hạn sử dụng', href: '/expiry', icon: CalendarClock },
     ],
   },
   {
@@ -76,6 +87,7 @@ const navGroups: NavGroup[] = [
     title: 'Tài chính',
     items: [
       { label: 'Công nợ', href: '/debts', icon: FileText },
+      { label: 'Nhắc nợ', href: '/reminders', icon: Bell },
       { label: 'Thu/Chi', href: '/payments', icon: Wallet },
     ],
   },
@@ -86,6 +98,21 @@ const navGroups: NavGroup[] = [
       { label: 'Lợi nhuận', href: '/reports/profit', icon: DollarSign },
       { label: 'Tồn kho', href: '/reports/inventory-value', icon: BarChart3 },
       { label: 'Công nợ', href: '/reports/debt-summary', icon: PieChart },
+    ],
+  },
+  {
+    title: 'Vận hành',
+    items: [
+      { label: 'Ca làm việc', href: '/shifts', icon: Clock },
+      { label: 'Nhật ký', href: '/audit-log', icon: ScrollText, ownerOnly: true },
+    ],
+  },
+  {
+    title: 'Marketing',
+    items: [
+      { label: 'Khuyến mãi', href: '/promotions', icon: Tag },
+      { label: 'Bảng giá', href: '/price-lists', icon: ListOrdered },
+      { label: 'Tích điểm', href: '/loyalty', icon: Star },
     ],
   },
   {
@@ -100,9 +127,11 @@ const navGroups: NavGroup[] = [
 
 interface SidebarContentProps {
   onNavigate?: () => void;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
-export function SidebarContent({ onNavigate }: SidebarContentProps) {
+export function SidebarContent({ onNavigate, collapsed, onToggleCollapse }: SidebarContentProps) {
   const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
   const isOwner = user?.role === 'OWNER';
@@ -112,25 +141,117 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
     return pathname.startsWith(href);
   };
 
+  // ---------- Collapsed state ----------
+  if (collapsed) {
+    return (
+      <div className={cn(
+        'flex flex-col h-full transition-all duration-[250ms] ease-in-out',
+        'bg-[hsl(var(--sidebar-bg))]',
+      )}>
+        {/* Logo — icon only */}
+        <div className="flex items-center justify-center py-4 border-b border-[hsl(var(--sidebar-border))]">
+          <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center">
+            <Store className="w-4 h-4 text-white" />
+          </div>
+        </div>
+
+        {/* Toggle expand */}
+        {onToggleCollapse && (
+          <button
+            onClick={onToggleCollapse}
+            className="flex items-center justify-center py-2 text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        )}
+
+        {/* Nav icons with tooltips */}
+        <TooltipPrimitive.Provider delayDuration={0}>
+          <nav className="flex-1 overflow-y-auto py-2 px-1 space-y-0.5">
+            {navGroups.map((group, gi) => {
+              if (group.ownerOnly && !isOwner) return null;
+              return (
+                <div key={gi}>
+                  {group.items.map((item) => {
+                    if (item.ownerOnly && !isOwner) return null;
+                    const Icon = item.icon;
+                    const active = isActive(item.href);
+                    return (
+                      <TooltipPrimitive.Root key={item.href}>
+                        <TooltipPrimitive.Trigger asChild>
+                          <Link
+                            href={item.href}
+                            onClick={onNavigate}
+                            className={cn(
+                              'flex items-center justify-center p-2 my-0.5 transition-colors',
+                              active
+                                ? 'bg-[hsl(var(--sidebar-active-bg))] rounded-[6px] text-[hsl(var(--sidebar-active-text))]'
+                                : 'text-slate-500 hover:bg-slate-50 rounded-[6px]',
+                            )}
+                          >
+                            <Icon className="w-4 h-4 flex-shrink-0" />
+                          </Link>
+                        </TooltipPrimitive.Trigger>
+                        <TooltipPrimitive.Portal>
+                          <TooltipPrimitive.Content
+                            side="right"
+                            sideOffset={8}
+                            className="bg-slate-900 text-white text-xs px-2 py-1 rounded shadow-lg z-50"
+                          >
+                            {item.label}
+                          </TooltipPrimitive.Content>
+                        </TooltipPrimitive.Portal>
+                      </TooltipPrimitive.Root>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </nav>
+        </TooltipPrimitive.Provider>
+
+        {/* User avatar at bottom */}
+        {user && (
+          <div className="border-t border-[hsl(var(--sidebar-border))] py-3 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white text-xs font-semibold">
+              {user.fullName?.charAt(0)?.toUpperCase() || 'U'}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ---------- Expanded state ----------
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center gap-3 px-4 py-5 border-b border-sidebar-border">
-        <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
-          <Store className="w-5 h-5 text-white" />
+    <div className={cn(
+      'flex flex-col h-full transition-all duration-[250ms] ease-in-out',
+      'bg-[hsl(var(--sidebar-bg))]',
+    )}>
+      {/* Logo area */}
+      <div className="flex items-center gap-3 px-3 py-4 border-b border-[hsl(var(--sidebar-border))]">
+        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center flex-shrink-0">
+          <Store className="w-4 h-4 text-white" />
         </div>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-gray-900 truncate">Tạp Hoá Phát Đạt</p>
-          <p className="text-xs text-gray-500 truncate">Quản lý bán hàng</p>
-        </div>
+        <span className="text-sm font-bold text-slate-800 truncate">POSTapHoa</span>
+        {onToggleCollapse && (
+          <button
+            onClick={onToggleCollapse}
+            className="ml-auto text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1">
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto py-2 px-2">
         {navGroups.map((group, gi) => {
           if (group.ownerOnly && !isOwner) return null;
           return (
-            <div key={gi} className="mb-1">
+            <div key={gi}>
               {group.title && (
-                <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                <p className="text-[9px] font-semibold uppercase tracking-wider text-[hsl(var(--sidebar-group-label))] px-2 pt-4 pb-1">
                   {group.title}
                 </p>
               )}
@@ -144,15 +265,13 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
                     href={item.href}
                     onClick={onNavigate}
                     className={cn(
-                      'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
+                      'flex items-center gap-3 px-2 py-1.5 text-sm transition-colors my-0.5',
                       active
-                        ? 'bg-blue-50 text-blue-700'
-                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+                        ? 'bg-[hsl(var(--sidebar-active-bg))] border border-[hsl(var(--sidebar-active-border))] text-[hsl(var(--sidebar-active-text))] rounded-[7px] font-semibold'
+                        : 'text-slate-600 hover:bg-slate-50 rounded-[6px]',
                     )}
                   >
-                    <Icon
-                      className={cn('w-4 h-4 flex-shrink-0', active ? 'text-blue-600' : 'text-gray-400')}
-                    />
+                    <Icon className="w-4 h-4 flex-shrink-0" />
                     {item.label}
                   </Link>
                 );
@@ -161,6 +280,19 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
           );
         })}
       </nav>
+
+      {/* User info at bottom */}
+      {user && (
+        <div className="border-t border-[hsl(var(--sidebar-border))] px-3 py-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+            {user.fullName?.charAt(0)?.toUpperCase() || 'U'}
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-slate-700 truncate">{user.fullName}</p>
+            <p className="text-[10px] text-slate-400 truncate">{user.role === 'OWNER' ? 'Chủ cửa hàng' : 'Nhân viên'}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
