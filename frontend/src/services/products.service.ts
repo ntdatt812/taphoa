@@ -17,6 +17,7 @@ export interface CreateProductDto {
   imageUrl?: string;
   minStock?: number;
   maxStock?: number;
+  units?: CreateProductUnitDto[];
 }
 
 export interface UpdateProductDto extends Partial<CreateProductDto> {}
@@ -79,5 +80,35 @@ export const productsService = {
     return api
       .delete<ApiResponse<null>>(`/products/${productId}/units/${unitId}`)
       .then((r) => r.data);
+  },
+
+  importExcel(file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    return api
+      .post<ApiResponse<{ created: number; updated: number; errors: string[] }>>(
+        '/products/import',
+        form,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      )
+      .then((r) => r.data);
+  },
+
+  uploadImage(productId: string, file: File) {
+    const form = new FormData();
+    form.append('image', file);
+    return api
+      .post<ApiResponse<{ imageUrl: string }>>(
+        `/products/${productId}/image`,
+        form,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      )
+      .then((r) => r.data);
+  },
+
+  downloadTemplate() {
+    return api
+      .get('/products/import/template', { responseType: 'blob' })
+      .then((r) => r.data as Blob);
   },
 };

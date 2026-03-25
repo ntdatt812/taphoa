@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { ProductSearch } from '@/components/pos/product-search';
 import { CartPanel } from '@/components/pos/cart-panel';
+import { QuickProductDialog } from '@/components/pos/quick-product-dialog';
 import { usePosStore } from '@/stores/pos-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { useBarcodeScanner } from '@/hooks/use-barcode-scanner';
@@ -27,6 +28,8 @@ export default function PosPage() {
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const payButtonRef = React.useRef<HTMLButtonElement>(null);
   const [showClearConfirm, setShowClearConfirm] = React.useState(false);
+  const [showQuickCreate, setShowQuickCreate] = React.useState(false);
+  const [scannedBarcode, setScannedBarcode] = React.useState('');
   const [now, setNow] = React.useState(() => new Date().toISOString());
 
   const { clearCart, cart, setPaymentMethod, addToCart } = usePosStore();
@@ -40,7 +43,8 @@ export default function PosPage() {
         const products = result.data;
 
         if (!products || products.length === 0) {
-          toast.error(`Không tìm thấy sản phẩm: ${barcode}`);
+          setScannedBarcode(barcode);
+          setShowQuickCreate(true);
           return;
         }
 
@@ -203,6 +207,28 @@ export default function PosPage() {
         <span><kbd className="px-1 py-0.5 bg-white border rounded text-[10px]">F12</kbd> Thanh toán</span>
         <span><kbd className="px-1 py-0.5 bg-white border rounded text-[10px]">Esc</kbd> Xoá giỏ hàng</span>
       </footer>
+
+      {/* Quick product creation dialog */}
+      <QuickProductDialog
+        barcode={scannedBarcode}
+        isOpen={showQuickCreate}
+        onClose={() => setShowQuickCreate(false)}
+        onCreated={(product) => {
+          const unit = product.units?.[0];
+          if (unit) {
+            addToCart({
+              productId: product.id,
+              productUnitId: unit.id,
+              productName: product.name,
+              unitName: unit.unitName,
+              conversionRate: unit.conversionRate,
+              unitPrice: unit.salePrice,
+              maxStock: 9999,
+            });
+            toast.success(`${product.name} đã thêm vào giỏ`, { duration: 1500 });
+          }
+        }}
+      />
 
       {/* Clear cart confirmation dialog */}
       <AlertDialog open={showClearConfirm} onOpenChange={setShowClearConfirm}>
