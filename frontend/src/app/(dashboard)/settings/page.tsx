@@ -16,10 +16,10 @@ import { settingsService } from '@/services/settings.service';
 import { BankSettings } from './bank-settings';
 
 const schema = z.object({
-  shopName: z.string().min(1, 'Tên cửa hàng không được để trống'),
-  shopAddress: z.string().optional(),
-  shopPhone: z.string().optional(),
-  shopEmail: z.string().email('Email không hợp lệ').optional().or(z.literal('')),
+  storeName: z.string().min(1, 'Tên cửa hàng không được để trống'),
+  address: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().email('Email không hợp lệ').optional().or(z.literal('')),
   currency: z.string().default('VND'),
   taxRate: z.coerce.number().min(0).max(100).optional(),
   allowDebt: z.boolean().default(true),
@@ -62,10 +62,10 @@ export default function SettingsPage() {
   useEffect(() => {
     if (settings) {
       reset({
-        shopName: settings.shopName,
-        shopAddress: settings.shopAddress ?? '',
-        shopPhone: settings.shopPhone ?? '',
-        shopEmail: settings.shopEmail ?? '',
+        storeName: settings.storeName,
+        address: settings.address ?? '',
+        phone: settings.phone ?? '',
+        email: settings.email ?? '',
         currency: settings.currency,
         taxRate: settings.taxRate,
         allowDebt: settings.allowDebt,
@@ -79,7 +79,7 @@ export default function SettingsPage() {
   const onSubmit = (values: FormValues) => {
     const payload = {
       ...values,
-      shopEmail: values.shopEmail || undefined,
+      email: values.email || undefined,
       logoUrl: values.logoUrl || undefined,
     };
     updateSettings.mutate(payload);
@@ -104,23 +104,23 @@ export default function SettingsPage() {
           <CardHeader><CardTitle>Thông tin cửa hàng</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="shopName">Tên cửa hàng *</Label>
-              <Input id="shopName" {...register('shopName')} placeholder="Tên cửa hàng" />
-              {errors.shopName && <p className="text-sm text-red-500">{errors.shopName.message}</p>}
+              <Label htmlFor="storeName">Tên cửa hàng *</Label>
+              <Input id="storeName" {...register('storeName')} placeholder="Tên cửa hàng" />
+              {errors.storeName && <p className="text-sm text-red-500">{errors.storeName.message}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="shopAddress">Địa chỉ</Label>
-              <Input id="shopAddress" {...register('shopAddress')} placeholder="Địa chỉ cửa hàng" />
+              <Label htmlFor="address">Địa chỉ</Label>
+              <Input id="address" {...register('address')} placeholder="Địa chỉ cửa hàng" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="shopPhone">Số điện thoại</Label>
-                <Input id="shopPhone" {...register('shopPhone')} placeholder="0xxx xxx xxx" />
+                <Label htmlFor="phone">Số điện thoại</Label>
+                <Input id="phone" {...register('phone')} placeholder="0xxx xxx xxx" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="shopEmail">Email</Label>
-                <Input id="shopEmail" {...register('shopEmail')} type="email" placeholder="email@store.com" />
-                {errors.shopEmail && <p className="text-sm text-red-500">{errors.shopEmail.message}</p>}
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" {...register('email')} type="email" placeholder="email@store.com" />
+                {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
               </div>
             </div>
             <div className="space-y-2">

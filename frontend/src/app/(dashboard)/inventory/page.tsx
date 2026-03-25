@@ -71,7 +71,7 @@ export default function InventoryPage() {
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">Sắp hết / Hết hàng</p>
             <p className="text-2xl font-bold text-red-600 mt-1">
-              {items.filter((i: any) => (i.inventory?.quantity ?? 0) < (i.minStock ?? 0)).length}
+              {items.filter((i: any) => (i.quantity ?? 0) < (i.product?.minStock ?? 0)).length}
             </p>
           </CardContent>
         </Card>
@@ -133,24 +133,25 @@ export default function InventoryPage() {
                     <tr>
                       <td colSpan={7} className="py-8 text-center text-muted-foreground">Không có dữ liệu</td>
                     </tr>
-                  ) : items.map((p: any) => {
-                    const qty = p.inventory?.quantity ?? 0;
-                    const costPrice = p.inventory?.costPrice ?? 0;
-                    const totalCostValue = p.inventory?.totalCostValue ?? 0;
+                  ) : items.map((inv: any) => {
+                    const product = inv.product ?? {};
+                    const qty = inv.quantity ?? 0;
+                    const costPrice = inv.costPrice ?? 0;
+                    const totalCostValue = inv.totalCostValue ?? 0;
                     return (
                       <tr
-                        key={p.id}
+                        key={inv.id}
                         className="hover:bg-muted cursor-pointer"
-                        onClick={() => router.push(`/inventory/${p.id}`)}
+                        onClick={() => router.push(`/inventory/${inv.productId}`)}
                       >
-                        <td className="py-3 pr-4 font-mono text-xs text-foreground">{p.sku}</td>
-                        <td className="py-3 pr-4 font-medium">{p.name}</td>
-                        <td className="py-3 pr-4 text-muted-foreground">{p.baseUnit}</td>
+                        <td className="py-3 pr-4 font-mono text-xs text-foreground">{product.sku}</td>
+                        <td className="py-3 pr-4 font-medium">{product.name}</td>
+                        <td className="py-3 pr-4 text-muted-foreground">{product.baseUnit}</td>
                         <td className="py-3 pr-4 text-right font-medium">{formatNumber(qty)}</td>
                         <td className="py-3 pr-4 text-right text-muted-foreground">{formatCurrency(costPrice)}</td>
                         <td className="py-3 pr-4 text-right font-medium">{formatCurrency(totalCostValue)}</td>
                         <td className="py-3">
-                          <StockBadge qty={qty} minStock={p.minStock ?? 0} />
+                          <StockBadge qty={qty} minStock={product.minStock ?? 0} />
                         </td>
                       </tr>
                     );

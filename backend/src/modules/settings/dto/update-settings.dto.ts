@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsString, IsEmail, IsNumber, IsBoolean, Min, Max } from 'class-validator';
 
 export class UpdateSettingsDto {
   @IsOptional()
@@ -14,6 +14,10 @@ export class UpdateSettingsDto {
   phone?: string;
 
   @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @IsOptional()
   @IsString()
   taxCode?: string;
 
@@ -24,4 +28,23 @@ export class UpdateSettingsDto {
   @IsOptional()
   @IsString()
   receiptFooter?: string;
+
+  @IsOptional()
+  @IsString()
+  currency?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  taxRate?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  allowDebt?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  defaultDebtLimit?: number;
 }

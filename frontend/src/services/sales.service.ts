@@ -10,10 +10,7 @@ export interface SalesParams extends PaginationParams {
 }
 
 export interface CreateSaleItemDto {
-  productId: string;
   productUnitId: string;
-  unitName: string;
-  conversionRate: number;
   quantity: number;
   unitPrice: number;
   discount?: number;
@@ -31,6 +28,10 @@ export interface CreateSaleDto {
 export interface ReturnSaleDto {
   reason?: string;
   items?: Array<{ saleItemId: string; quantity: number }>;
+}
+
+export interface PartialReturnDto {
+  items: Array<{ saleItemId: string; returnQuantity: number; reason?: string }>;
 }
 
 export const salesService = {
@@ -56,5 +57,9 @@ export const salesService = {
 
   returnSale(id: string, data?: ReturnSaleDto) {
     return api.post<ApiResponse<Sale>>(`/sales/${id}/return`, data).then((r) => r.data);
+  },
+
+  partialReturn(id: string, data: PartialReturnDto) {
+    return api.post<ApiResponse<Sale>>(`/sales/${id}/partial-return`, data).then((r) => r.data);
   },
 };

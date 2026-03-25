@@ -102,10 +102,7 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
         paymentMethod,
         paidAmount,
         items: cart.map((item) => ({
-          productId: item.productId,
           productUnitId: item.productUnitId,
-          unitName: item.unitName,
-          conversionRate: item.conversionRate,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
           discount: item.discount > 0 ? item.discount : undefined,

@@ -2,16 +2,17 @@ import api from '@/lib/api';
 import { ApiResponse } from '@/types';
 
 export interface AppSettings {
-  shopName: string;
-  shopAddress?: string;
-  shopPhone?: string;
-  shopEmail?: string;
+  storeName: string;
+  address?: string;
+  phone?: string;
+  email?: string;
   currency: string;
   taxRate?: number;
   allowDebt: boolean;
   defaultDebtLimit: number;
   receiptFooter?: string;
   logoUrl?: string;
+  taxCode?: string;
 }
 
 export const settingsService = {
