@@ -136,7 +136,7 @@ export function DataTable<TData>({
                           ? null
                           : flexRender(header.column.columnDef.header, header.getContext())}
                         {canSort && (
-                          <span className="ml-1 text-gray-400">
+                          <span className="ml-1 text-muted-foreground">
                             {sorted === 'asc' ? (
                               <ChevronUp className="w-3.5 h-3.5" />
                             ) : sorted === 'desc' ? (
@@ -166,7 +166,7 @@ export function DataTable<TData>({
               ))
             ) : table.getRowModel().rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} className="text-center py-10 text-gray-400">
+                <TableCell colSpan={columns.length} className="text-center py-10 text-muted-foreground">
                   Không có dữ liệu
                 </TableCell>
               </TableRow>
@@ -187,7 +187,7 @@ export function DataTable<TData>({
 
       {/* Pagination */}
       {pagination && onPaginationChange && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-600">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-foreground">
           <div className="flex items-center gap-2">
             <span>Hiển thị</span>
             <Select
@@ -208,7 +208,7 @@ export function DataTable<TData>({
             <span>/ trang</span>
           </div>
 
-          <span className="text-gray-500">
+          <span className="text-muted-foreground">
             {total === 0 ? '0 kết quả' : `${from}–${to} trong ${total} kết quả`}
           </span>
 
@@ -223,7 +223,7 @@ export function DataTable<TData>({
               <ChevronLeft className="w-4 h-4" />
               Trước
             </Button>
-            <span className="px-2 text-gray-600 font-medium">
+            <span className="px-2 text-foreground font-medium">
               {currentPage} / {totalPages}
             </span>
             <Button

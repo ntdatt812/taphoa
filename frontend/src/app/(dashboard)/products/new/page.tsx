@@ -93,7 +93,7 @@ export default function ProductNewPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900">Thêm sản phẩm mới</h1>
+        <h1 className="text-2xl font-bold text-foreground">Thêm sản phẩm mới</h1>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -177,7 +177,7 @@ export default function ProductNewPage() {
             {fields.map((field, index) => (
               <div key={field.id} className="border rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">Đơn vị #{index + 1}</span>
+                  <span className="text-sm font-medium text-foreground">Đơn vị #{index + 1}</span>
                   <div className="flex items-center gap-3">
                     <label className="flex items-center gap-2 text-sm cursor-pointer">
                       <input

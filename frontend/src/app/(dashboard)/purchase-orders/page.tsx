@@ -32,7 +32,7 @@ import { PurchaseOrder } from '@/types';
 import { formatCurrency, formatDate } from '@/lib/utils';
 
 const STATUS_MAP: Record<string, { label: string; className: string }> = {
-  DRAFT: { label: 'Nháp', className: 'bg-gray-100 text-gray-700' },
+  DRAFT: { label: 'Nháp', className: 'bg-muted text-foreground' },
   CONFIRMED: { label: 'Đã xác nhận', className: 'bg-blue-100 text-blue-700' },
   RECEIVED: { label: 'Đã nhận hàng', className: 'bg-green-100 text-green-700' },
   CANCELLED: { label: 'Đã huỷ', className: 'bg-red-100 text-red-700' },
@@ -81,7 +81,7 @@ export default function PurchaseOrdersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Đơn nhập hàng</h1>
+        <h1 className="text-2xl font-bold text-foreground">Đơn nhập hàng</h1>
         <Link href="/purchase-orders/new">
           <Button>
             <Plus className="w-4 h-4 mr-2" />
@@ -133,7 +133,7 @@ export default function PurchaseOrdersPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-3 pr-4 font-medium">Mã PO</th>
                     <th className="pb-3 pr-4 font-medium">Nhà cung cấp</th>
                     <th className="pb-3 pr-4 font-medium">Ngày</th>
@@ -144,18 +144,18 @@ export default function PurchaseOrdersPage() {
                     <th className="pb-3 font-medium text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border">
                   {orders.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-gray-400">Không có đơn nhập hàng nào</td>
+                      <td colSpan={8} className="py-8 text-center text-muted-foreground">Không có đơn nhập hàng nào</td>
                     </tr>
                   ) : orders.map((po: PurchaseOrder) => {
-                    const statusInfo = STATUS_MAP[po.status] ?? { label: po.status, className: 'bg-gray-100 text-gray-700' };
+                    const statusInfo = STATUS_MAP[po.status] ?? { label: po.status, className: 'bg-muted text-foreground' };
                     return (
-                      <tr key={po.id} className="hover:bg-gray-50">
+                      <tr key={po.id} className="hover:bg-muted">
                         <td className="py-3 pr-4 font-mono text-xs font-medium">{po.code}</td>
                         <td className="py-3 pr-4">{po.supplier?.name ?? '—'}</td>
-                        <td className="py-3 pr-4 text-gray-500">{formatDate(po.orderDate)}</td>
+                        <td className="py-3 pr-4 text-muted-foreground">{formatDate(po.orderDate)}</td>
                         <td className="py-3 pr-4 text-right font-medium">{formatCurrency(po.totalAmount)}</td>
                         <td className="py-3 pr-4 text-right text-green-600">{formatCurrency(po.paidAmount)}</td>
                         <td className="py-3 pr-4 text-right text-red-600">{formatCurrency(po.debtAmount)}</td>
@@ -203,7 +203,7 @@ export default function PurchaseOrdersPage() {
 
           {meta && meta.totalPages > 1 && (
             <div className="flex items-center justify-between mt-4 pt-4 border-t">
-              <p className="text-sm text-gray-500">Tổng {meta.total} đơn</p>
+              <p className="text-sm text-muted-foreground">Tổng {meta.total} đơn</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Trước</Button>
                 <span className="flex items-center text-sm px-2">{page} / {meta.totalPages}</span>

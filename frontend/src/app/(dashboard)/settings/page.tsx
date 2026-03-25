@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { settingsService } from '@/services/settings.service';
+import { BankSettings } from './bank-settings';
 
 const schema = z.object({
   shopName: z.string().min(1, 'Tên cửa hàng không được để trống'),
@@ -96,7 +97,7 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Cài đặt hệ thống</h1>
+      <h1 className="text-2xl font-bold text-foreground">Cài đặt hệ thống</h1>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Card>
@@ -180,6 +181,8 @@ export default function SettingsPage() {
           </Button>
         </div>
       </form>
+
+      <BankSettings />
     </div>
   );
 }

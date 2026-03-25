@@ -91,7 +91,7 @@ export default function SuppliersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Nhà cung cấp</h1>
+        <h1 className="text-2xl font-bold text-foreground">Nhà cung cấp</h1>
         <Button onClick={openCreate}>
           <Plus className="w-4 h-4 mr-2" />
           Thêm mới
@@ -101,7 +101,7 @@ export default function SuppliersPage() {
       <Card>
         <CardHeader className="pb-4">
           <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Tìm tên, SĐT..."
               value={search}
@@ -119,7 +119,7 @@ export default function SuppliersPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-3 pr-4 font-medium">Mã NCC</th>
                     <th className="pb-3 pr-4 font-medium">Tên NCC</th>
                     <th className="pb-3 pr-4 font-medium">SĐT</th>
@@ -128,19 +128,19 @@ export default function SuppliersPage() {
                     <th className="pb-3 font-medium text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border">
                   {suppliers.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-400">Không có nhà cung cấp nào</td>
+                      <td colSpan={6} className="py-8 text-center text-muted-foreground">Không có nhà cung cấp nào</td>
                     </tr>
                   ) : suppliers.map((s: Supplier) => (
-                    <tr key={s.id} className="hover:bg-gray-50">
-                      <td className="py-3 pr-4 font-mono text-xs text-gray-500">{s.code}</td>
+                    <tr key={s.id} className="hover:bg-muted">
+                      <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">{s.code}</td>
                       <td className="py-3 pr-4 font-medium">{s.name}</td>
-                      <td className="py-3 pr-4 text-gray-500">{s.phone ?? '—'}</td>
-                      <td className="py-3 pr-4 text-gray-500">{s.contactPerson ?? '—'}</td>
+                      <td className="py-3 pr-4 text-muted-foreground">{s.phone ?? '—'}</td>
+                      <td className="py-3 pr-4 text-muted-foreground">{s.contactPerson ?? '—'}</td>
                       <td className="py-3 pr-4 text-right">
-                        <span className={s.currentDebt > 0 ? 'text-red-600 font-medium' : 'text-gray-500'}>
+                        <span className={s.currentDebt > 0 ? 'text-red-600 font-medium' : 'text-muted-foreground'}>
                           {formatCurrency(s.currentDebt)}
                         </span>
                       </td>
@@ -165,7 +165,7 @@ export default function SuppliersPage() {
 
           {meta && meta.totalPages > 1 && (
             <div className="flex items-center justify-between mt-4 pt-4 border-t">
-              <p className="text-sm text-gray-500">Tổng {meta.total} nhà cung cấp</p>
+              <p className="text-sm text-muted-foreground">Tổng {meta.total} nhà cung cấp</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Trước</Button>
                 <span className="flex items-center text-sm px-2">{page} / {meta.totalPages}</span>

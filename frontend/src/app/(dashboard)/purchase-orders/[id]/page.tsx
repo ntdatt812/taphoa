@@ -22,7 +22,7 @@ import { usePurchaseOrder, useConfirmPO, useReceivePO, useCancelPO } from '@/hoo
 import { formatCurrency, formatDate, formatDateTime, formatNumber } from '@/lib/utils';
 
 const STATUS_MAP: Record<string, { label: string; className: string }> = {
-  DRAFT: { label: 'Nháp', className: 'bg-gray-100 text-gray-700' },
+  DRAFT: { label: 'Nháp', className: 'bg-muted text-foreground' },
   CONFIRMED: { label: 'Đã xác nhận', className: 'bg-blue-100 text-blue-700' },
   RECEIVED: { label: 'Đã nhận hàng', className: 'bg-green-100 text-green-700' },
   CANCELLED: { label: 'Đã huỷ', className: 'bg-red-100 text-red-700' },
@@ -70,9 +70,9 @@ export default function PurchaseOrderDetailPage() {
     );
   }
 
-  if (!po) return <div className="text-center py-16 text-gray-500">Không tìm thấy đơn hàng</div>;
+  if (!po) return <div className="text-center py-16 text-muted-foreground">Không tìm thấy đơn hàng</div>;
 
-  const statusInfo = STATUS_MAP[po.status] ?? { label: po.status, className: 'bg-gray-100 text-gray-700' };
+  const statusInfo = STATUS_MAP[po.status] ?? { label: po.status, className: 'bg-muted text-foreground' };
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -81,7 +81,7 @@ export default function PurchaseOrderDetailPage() {
           <Link href="/purchase-orders">
             <Button variant="ghost" size="icon"><ArrowLeft className="w-4 h-4" /></Button>
           </Link>
-          <h1 className="text-2xl font-bold text-gray-900">Chi tiết đơn nhập hàng</h1>
+          <h1 className="text-2xl font-bold text-foreground">Chi tiết đơn nhập hàng</h1>
         </div>
         <div className="flex gap-2">
           {po.status === 'DRAFT' && (
@@ -107,36 +107,36 @@ export default function PurchaseOrderDetailPage() {
           <CardHeader><CardTitle className="text-base">Thông tin đơn hàng</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-500">Mã đơn</span>
+              <span className="text-muted-foreground">Mã đơn</span>
               <span className="font-mono font-bold">{po.code}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Nhà cung cấp</span>
+              <span className="text-muted-foreground">Nhà cung cấp</span>
               <span className="font-medium">{po.supplier?.name ?? '—'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Ngày đặt</span>
+              <span className="text-muted-foreground">Ngày đặt</span>
               <span>{formatDate(po.orderDate)}</span>
             </div>
             {po.receivedDate && (
               <div className="flex justify-between">
-                <span className="text-gray-500">Ngày nhận</span>
+                <span className="text-muted-foreground">Ngày nhận</span>
                 <span>{formatDate(po.receivedDate)}</span>
               </div>
             )}
             <div className="flex justify-between">
-              <span className="text-gray-500">Người tạo</span>
+              <span className="text-muted-foreground">Người tạo</span>
               <span>{po.creator?.fullName ?? '—'}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-500">Trạng thái</span>
+              <span className="text-muted-foreground">Trạng thái</span>
               <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${statusInfo.className}`}>
                 {statusInfo.label}
               </span>
             </div>
             {po.note && (
               <div className="pt-2 border-t">
-                <span className="text-gray-500">Ghi chú: </span>{po.note}
+                <span className="text-muted-foreground">Ghi chú: </span>{po.note}
               </div>
             )}
           </CardContent>
@@ -146,15 +146,15 @@ export default function PurchaseOrderDetailPage() {
           <CardHeader><CardTitle className="text-base">Thanh toán</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-500">Tổng tiền hàng</span>
+              <span className="text-muted-foreground">Tổng tiền hàng</span>
               <span className="font-bold text-lg">{formatCurrency(po.totalAmount)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Đã thanh toán</span>
+              <span className="text-muted-foreground">Đã thanh toán</span>
               <span className="font-medium text-green-600">{formatCurrency(po.paidAmount)}</span>
             </div>
             <div className="flex justify-between border-t pt-3">
-              <span className="text-gray-500">Còn nợ</span>
+              <span className="text-muted-foreground">Còn nợ</span>
               <span className="font-bold text-red-600">{formatCurrency(po.debtAmount)}</span>
             </div>
           </CardContent>
@@ -167,7 +167,7 @@ export default function PurchaseOrderDetailPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-left text-gray-500">
+                <tr className="border-b text-left text-muted-foreground">
                   <th className="pb-3 pr-4 font-medium">Sản phẩm</th>
                   <th className="pb-3 pr-4 font-medium">Đơn vị</th>
                   <th className="pb-3 pr-4 font-medium text-right">SL</th>
@@ -177,25 +177,25 @@ export default function PurchaseOrderDetailPage() {
                   <th className="pb-3 font-medium text-right">Thành tiền</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-border">
                 {(po.items ?? []).map((item: any) => (
-                  <tr key={item.id} className="hover:bg-gray-50">
+                  <tr key={item.id} className="hover:bg-muted">
                     <td className="py-3 pr-4">
                       <div className="font-medium">{item.product?.name ?? '—'}</div>
-                      <div className="text-xs text-gray-400 font-mono">{item.product?.sku}</div>
+                      <div className="text-xs text-muted-foreground font-mono">{item.product?.sku}</div>
                     </td>
-                    <td className="py-3 pr-4 text-gray-500">{item.unitName}</td>
+                    <td className="py-3 pr-4 text-muted-foreground">{item.unitName}</td>
                     <td className="py-3 pr-4 text-right">{formatNumber(item.quantity)}</td>
                     <td className="py-3 pr-4 text-right">{formatCurrency(item.unitPrice)}</td>
-                    <td className="py-3 pr-4 text-right text-gray-500">{formatNumber(item.baseQuantity)}</td>
-                    <td className="py-3 pr-4 text-right text-gray-500">{formatCurrency(item.baseUnitCost)}</td>
+                    <td className="py-3 pr-4 text-right text-muted-foreground">{formatNumber(item.baseQuantity)}</td>
+                    <td className="py-3 pr-4 text-right text-muted-foreground">{formatCurrency(item.baseUnitCost)}</td>
                     <td className="py-3 text-right font-medium">{formatCurrency(item.totalAmount)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="border-t">
-                  <td colSpan={6} className="pt-3 text-right font-medium text-gray-600">Tổng cộng</td>
+                  <td colSpan={6} className="pt-3 text-right font-medium text-foreground">Tổng cộng</td>
                   <td className="pt-3 text-right font-bold">{formatCurrency(po.totalAmount)}</td>
                 </tr>
               </tfoot>

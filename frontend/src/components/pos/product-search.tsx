@@ -6,7 +6,7 @@ import { cn, formatCurrency } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useSearchProducts } from '@/hooks/use-products';
+import { useSearchProducts, useProducts } from '@/hooks/use-products';
 import { usePosStore } from '@/stores/pos-store';
 import { UnitSelector } from './unit-selector';
 import { Product } from '@/types';
@@ -31,7 +31,11 @@ export function ProductSearch({ searchInputRef }: ProductSearchProps) {
   }, [query]);
 
   const { data, isLoading, isFetching } = useSearchProducts(debouncedQuery, { limit: 24 });
-  const products = data?.data ?? [];
+  const { data: allData, isLoading: allLoading } = useProducts({ limit: 48, sortBy: 'name' });
+
+  const products = debouncedQuery.length > 0
+    ? (data?.data ?? [])
+    : (allData?.data?.data ?? []);
 
   const handleProductClick = (product: Product) => {
     const activeUnits = product.units.filter((u) => u.isActive);
@@ -88,18 +92,13 @@ export function ProductSearch({ searchInputRef }: ProductSearchProps) {
 
       {/* Product grid */}
       <div className="flex-1 overflow-y-auto p-4">
-        {debouncedQuery.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-3">
-            <Search className="h-12 w-12 opacity-20" />
-            <p className="text-sm">Nhập tên hoặc quét barcode để tìm sản phẩm</p>
-          </div>
-        ) : isLoading ? (
+        {(debouncedQuery.length > 0 ? isLoading : allLoading) ? (
           <div className="grid grid-cols-3 xl:grid-cols-4 gap-3">
             {Array.from({ length: 8 }).map((_, i) => (
               <Skeleton key={i} className="h-28 rounded-lg" />
             ))}
           </div>
-        ) : products.length === 0 ? (
+        ) : debouncedQuery.length > 0 && products.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-3">
             <AlertCircle className="h-10 w-10 opacity-30" />
             <p className="text-sm">Không tìm thấy sản phẩm nào</p>
@@ -118,11 +117,11 @@ export function ProductSearch({ searchInputRef }: ProductSearchProps) {
                   onClick={() => !isOutOfStock && handleProductClick(product)}
                   disabled={isOutOfStock}
                   className={cn(
-                    'flex flex-col rounded-lg border-2 p-3 text-left transition-all',
+                    'flex flex-col rounded-lg border p-3 text-left transition-all duration-150',
                     'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
                     isOutOfStock
-                      ? 'border-border bg-gray-50 opacity-60 cursor-not-allowed'
-                      : 'border-border bg-white hover:border-blue-400 hover:shadow-md hover:-translate-y-0.5 cursor-pointer active:scale-95',
+                      ? 'border-border shadow-sm bg-muted opacity-60 cursor-not-allowed'
+                      : 'border-border shadow-sm bg-white hover:border-blue-400 hover:shadow-md hover:-translate-y-0.5 cursor-pointer active:scale-[0.97]',
                   )}
                 >
                   <div className="flex items-start justify-between gap-1 mb-1">

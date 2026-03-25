@@ -83,7 +83,7 @@ export default function CustomersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Khách hàng</h1>
+        <h1 className="text-2xl font-bold text-foreground">Khách hàng</h1>
         <Button onClick={openCreate}>
           <Plus className="w-4 h-4 mr-2" />
           Thêm mới
@@ -93,7 +93,7 @@ export default function CustomersPage() {
       <Card>
         <CardHeader className="pb-4">
           <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Tìm tên, SĐT..."
               value={search}
@@ -111,7 +111,7 @@ export default function CustomersPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-3 pr-4 font-medium">Mã KH</th>
                     <th className="pb-3 pr-4 font-medium">Tên khách hàng</th>
                     <th className="pb-3 pr-4 font-medium">SĐT</th>
@@ -121,19 +121,19 @@ export default function CustomersPage() {
                     <th className="pb-3 font-medium text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border">
                   {customers.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-gray-400">Không có khách hàng nào</td>
+                      <td colSpan={7} className="py-8 text-center text-muted-foreground">Không có khách hàng nào</td>
                     </tr>
                   ) : customers.map((c: Customer) => (
-                    <tr key={c.id} className="hover:bg-gray-50">
-                      <td className="py-3 pr-4 font-mono text-xs text-gray-500">{c.code}</td>
+                    <tr key={c.id} className="hover:bg-muted">
+                      <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">{c.code}</td>
                       <td className="py-3 pr-4 font-medium">{c.name}</td>
-                      <td className="py-3 pr-4 text-gray-500">{c.phone ?? '—'}</td>
-                      <td className="py-3 pr-4 text-right text-gray-500">{formatCurrency(c.debtLimit)}</td>
+                      <td className="py-3 pr-4 text-muted-foreground">{c.phone ?? '—'}</td>
+                      <td className="py-3 pr-4 text-right text-muted-foreground">{formatCurrency(c.debtLimit)}</td>
                       <td className="py-3 pr-4 text-right">
-                        <span className={c.currentDebt > 0 ? 'text-red-600 font-medium' : 'text-gray-500'}>
+                        <span className={c.currentDebt > 0 ? 'text-red-600 font-medium' : 'text-muted-foreground'}>
                           {formatCurrency(c.currentDebt)}
                         </span>
                       </td>
@@ -166,7 +166,7 @@ export default function CustomersPage() {
 
           {meta && meta.totalPages > 1 && (
             <div className="flex items-center justify-between mt-4 pt-4 border-t">
-              <p className="text-sm text-gray-500">Tổng {meta.total} khách hàng</p>
+              <p className="text-sm text-muted-foreground">Tổng {meta.total} khách hàng</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Trước</Button>
                 <span className="flex items-center text-sm px-2">{page} / {meta.totalPages}</span>

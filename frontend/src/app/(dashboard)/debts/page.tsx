@@ -20,7 +20,7 @@ export default function DebtsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Công nợ</h1>
+      <h1 className="text-2xl font-bold text-foreground">Công nợ</h1>
 
       {summaryLoading ? (
         <div className="grid grid-cols-3 gap-4">
@@ -30,25 +30,25 @@ export default function DebtsPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card>
             <CardContent className="pt-6">
-              <p className="text-sm text-gray-500">Tổng nợ khách hàng</p>
+              <p className="text-sm text-muted-foreground">Tổng nợ khách hàng</p>
               <p className="text-2xl font-bold text-red-600 mt-1">{formatCurrency(summary?.totalCustomerDebt ?? 0)}</p>
-              <p className="text-xs text-gray-400 mt-1">Khách hàng còn nợ</p>
+              <p className="text-xs text-muted-foreground mt-1">Khách hàng còn nợ</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <p className="text-sm text-gray-500">Tổng nợ nhà cung cấp</p>
+              <p className="text-sm text-muted-foreground">Tổng nợ nhà cung cấp</p>
               <p className="text-2xl font-bold text-orange-600 mt-1">{formatCurrency(summary?.totalSupplierDebt ?? 0)}</p>
-              <p className="text-xs text-gray-400 mt-1">Phải trả NCC</p>
+              <p className="text-xs text-muted-foreground mt-1">Phải trả NCC</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <p className="text-sm text-gray-500">Công nợ ròng</p>
+              <p className="text-sm text-muted-foreground">Công nợ ròng</p>
               <p className={`text-2xl font-bold mt-1 ${(summary?.netDebt ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                 {formatCurrency(summary?.netDebt ?? 0)}
               </p>
-              <p className="text-xs text-gray-400 mt-1">KH nợ - NCC nợ</p>
+              <p className="text-xs text-muted-foreground mt-1">KH nợ - NCC nợ</p>
             </CardContent>
           </Card>
         </div>
@@ -68,7 +68,7 @@ export default function DebtsPage() {
               ) : (
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b text-left text-gray-500">
+                    <tr className="border-b text-left text-muted-foreground">
                       <th className="pb-3 pr-4 font-medium">Khách hàng</th>
                       <th className="pb-3 pr-4 font-medium">Loại</th>
                       <th className="pb-3 pr-4 font-medium text-right">Số tiền</th>
@@ -76,11 +76,11 @@ export default function DebtsPage() {
                       <th className="pb-3 font-medium text-right">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-border">
                     {customerDebts.length === 0 ? (
-                      <tr><td colSpan={5} className="py-8 text-center text-gray-400">Không có công nợ khách hàng</td></tr>
+                      <tr><td colSpan={5} className="py-8 text-center text-muted-foreground">Không có công nợ khách hàng</td></tr>
                     ) : customerDebts.map((d: any) => (
-                      <tr key={d.id} className="hover:bg-gray-50">
+                      <tr key={d.id} className="hover:bg-muted">
                         <td className="py-3 pr-4">
                           <Link href={`/customers/${d.partyId}`} className="text-blue-600 hover:underline font-medium">
                             {d.partyId}
@@ -119,7 +119,7 @@ export default function DebtsPage() {
               ) : (
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b text-left text-gray-500">
+                    <tr className="border-b text-left text-muted-foreground">
                       <th className="pb-3 pr-4 font-medium">Nhà cung cấp</th>
                       <th className="pb-3 pr-4 font-medium">Loại</th>
                       <th className="pb-3 pr-4 font-medium text-right">Số tiền</th>
@@ -127,11 +127,11 @@ export default function DebtsPage() {
                       <th className="pb-3 font-medium text-right">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-border">
                     {supplierDebts.length === 0 ? (
-                      <tr><td colSpan={5} className="py-8 text-center text-gray-400">Không có công nợ nhà cung cấp</td></tr>
+                      <tr><td colSpan={5} className="py-8 text-center text-muted-foreground">Không có công nợ nhà cung cấp</td></tr>
                     ) : supplierDebts.map((d: any) => (
-                      <tr key={d.id} className="hover:bg-gray-50">
+                      <tr key={d.id} className="hover:bg-muted">
                         <td className="py-3 pr-4">
                           <Link href={`/suppliers/${d.partyId}`} className="text-blue-600 hover:underline font-medium">
                             {d.partyId}

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Trash2, ShoppingCart, Banknote, Building2, Layers } from 'lucide-react';
+import { Trash2, ShoppingCart, Banknote, Building2, Layers, QrCode, Minus, Plus } from 'lucide-react';
 import { cn, formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,8 +11,9 @@ import { usePosStore } from '@/stores/pos-store';
 import { useCreateSale } from '@/hooks/use-sales';
 import { CustomerSelect } from './customer-select';
 import { ReceiptPreview } from './receipt-preview';
+import { VietQRDialog } from './vietqr-dialog';
 import { toast } from 'sonner';
-import { Sale } from '@/types';
+import { Customer, Sale } from '@/types';
 
 interface CartPanelProps {
   payButtonRef: React.RefObject<HTMLButtonElement | null>;
@@ -20,6 +21,9 @@ interface CartPanelProps {
 
 export function CartPanel({ payButtonRef }: CartPanelProps) {
   const [completedSale, setCompletedSale] = React.useState<Sale | null>(null);
+  const [customerDiscountPercent, setCustomerDiscountPercent] = React.useState(0);
+  const [showQRDialog, setShowQRDialog] = React.useState(false);
+  const [selectedCustomerCode, setSelectedCustomerCode] = React.useState<string | undefined>(undefined);
 
   const {
     cart,
@@ -47,6 +51,26 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
   const totalAmount = getTotalAmount();
   const debtAmount = getDebtAmount();
   const changeAmount = getChangeAmount();
+
+  const handleCustomerSelect = (customer: Customer | null) => {
+    setSelectedCustomerCode(customer?.code);
+    if (customer && customer.discountPercent > 0) {
+      setCustomerDiscountPercent(customer.discountPercent);
+      const autoDiscount = Math.round(subtotal * customer.discountPercent / 100);
+      setDiscountAmount(autoDiscount);
+    } else {
+      setCustomerDiscountPercent(0);
+      setDiscountAmount(0);
+    }
+  };
+
+  // Recalculate customer discount when subtotal changes
+  React.useEffect(() => {
+    if (customerDiscountPercent > 0) {
+      const autoDiscount = Math.round(subtotal * customerDiscountPercent / 100);
+      setDiscountAmount(autoDiscount);
+    }
+  }, [subtotal, customerDiscountPercent, setDiscountAmount]);
 
   // When switching to CASH, auto-fill paidAmount = totalAmount
   const handlePaymentMethod = (method: 'CASH' | 'TRANSFER' | 'MIXED') => {
@@ -91,6 +115,7 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
       const sale = result.data;
       toast.success(`Thanh toán thành công! Mã HĐ: ${sale.code}`);
       setCompletedSale(sale);
+      setCustomerDiscountPercent(0);
       clearCart();
     } catch {
       toast.error('Thanh toán thất bại. Vui lòng thử lại.');
@@ -98,10 +123,10 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-50">
+    <div className="flex flex-col h-full bg-muted">
       {/* Customer selector */}
       <div className="p-3 bg-white border-b">
-        <CustomerSelect />
+        <CustomerSelect onCustomerSelect={handleCustomerSelect} />
       </div>
 
       {/* Cart items */}
@@ -114,7 +139,7 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
         ) : (
           <ScrollArea className="h-full">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-gray-100 z-10">
+              <thead className="sticky top-0 bg-muted z-10">
                 <tr>
                   <th className="text-left px-3 py-2 text-xs font-medium text-muted-foreground w-6">#</th>
                   <th className="text-left px-2 py-2 text-xs font-medium text-muted-foreground">Sản phẩm</th>
@@ -129,7 +154,7 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
                   const lineTotal =
                     item.unitPrice * item.quantity - item.discount * item.quantity;
                   return (
-                    <tr key={`${item.productUnitId}-${idx}`} className="border-b bg-white hover:bg-gray-50/50">
+                    <tr key={`${item.productUnitId}-${idx}`} className="border-b bg-white hover:bg-muted/50">
                       <td className="px-3 py-1.5 text-xs text-muted-foreground">{idx + 1}</td>
                       <td className="px-2 py-1.5">
                         <div className="font-medium leading-tight text-xs line-clamp-2">
@@ -138,16 +163,32 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
                         <div className="text-[10px] text-muted-foreground">{item.unitName}</div>
                       </td>
                       <td className="px-2 py-1.5">
-                        <Input
-                          type="number"
-                          min={1}
-                          value={item.quantity}
-                          onChange={(e) => {
-                            const v = parseInt(e.target.value, 10);
-                            if (!isNaN(v)) updateQuantity(idx, v);
-                          }}
-                          className="h-7 w-14 text-center text-sm tabular-nums px-1"
-                        />
+                        <div className="flex items-center gap-0.5">
+                          <button
+                            aria-label="Giảm số lượng"
+                            onClick={() => updateQuantity(idx, Math.max(1, item.quantity - 1))}
+                            className="h-7 w-7 flex items-center justify-center rounded border border-border bg-white hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <Input
+                            type="number"
+                            min={1}
+                            value={item.quantity}
+                            onChange={(e) => {
+                              const v = parseInt(e.target.value, 10);
+                              if (!isNaN(v)) updateQuantity(idx, v);
+                            }}
+                            className="h-7 w-10 text-center text-sm tabular-nums px-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          />
+                          <button
+                            aria-label="Tăng số lượng"
+                            onClick={() => updateQuantity(idx, item.quantity + 1)}
+                            className="h-7 w-7 flex items-center justify-center rounded border border-border bg-white hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
                       </td>
                       <td className="px-2 py-1.5">
                         <Input
@@ -192,22 +233,29 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
             <span className="text-muted-foreground">Tạm tính:</span>
             <span className="tabular-nums font-medium">{formatCurrency(subtotal)}</span>
           </div>
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">Chiết khấu:</span>
-            <div className="flex items-center gap-1">
-              <Input
-                type="number"
-                min={0}
-                value={discountAmount || ''}
-                placeholder="0"
-                onChange={(e) => {
-                  const v = parseInt(e.target.value, 10);
-                  setDiscountAmount(isNaN(v) ? 0 : v);
-                }}
-                className="h-7 w-28 text-right text-sm tabular-nums px-2"
-              />
+          {customerDiscountPercent > 0 ? (
+            <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">CK khách hàng ({customerDiscountPercent}%):</span>
+              <span className="tabular-nums text-blue-600 font-medium">- {formatCurrency(discountAmount)}</span>
             </div>
-          </div>
+          ) : (
+            <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">Chiết khấu:</span>
+              <div className="flex items-center gap-1">
+                <Input
+                  type="number"
+                  min={0}
+                  value={discountAmount || ''}
+                  placeholder="0"
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    setDiscountAmount(isNaN(v) ? 0 : v);
+                  }}
+                  className="h-7 w-28 text-right text-sm tabular-nums px-2"
+                />
+              </div>
+            </div>
+          )}
           <Separator />
           <div className="flex justify-between items-center pt-1">
             <span className="text-base font-bold">TỔNG CỘNG:</span>
@@ -243,6 +291,22 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
                 {label}
               </button>
             ))}
+            <button
+              onClick={() => {
+                if (cart.length === 0) return;
+                handlePaymentMethod('TRANSFER');
+                setShowQRDialog(true);
+              }}
+              className={cn(
+                'flex-1 flex flex-col items-center gap-0.5 rounded-lg border-2 py-2 px-1 text-xs font-medium transition-colors',
+                showQRDialog
+                  ? 'border-blue-500 bg-blue-50 text-blue-700'
+                  : 'border-border bg-white text-muted-foreground hover:border-blue-300 hover:text-blue-600',
+              )}
+            >
+              <QrCode className="h-4 w-4" />
+              QR Pay
+            </button>
           </div>
 
           {/* Paid amount */}
@@ -296,7 +360,7 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
               'w-full h-12 text-base font-bold gap-2 transition-all',
               cart.length > 0
                 ? 'bg-green-600 hover:bg-green-700 text-white shadow-md hover:shadow-lg'
-                : 'bg-gray-300 text-gray-500',
+                : 'bg-muted-foreground/30 text-muted-foreground',
             )}
           >
             {createSale.isPending ? (
@@ -305,6 +369,11 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
               <ShoppingCart className="h-5 w-5" />
             )}
             THANH TOÁN (F12)
+            {cart.length > 0 && (
+              <span className="ml-1 inline-flex items-center justify-center h-5 min-w-[1.25rem] px-1 rounded-full bg-white/20 text-white text-xs font-bold tabular-nums">
+                {cart.length}
+              </span>
+            )}
           </Button>
         </div>
       </div>
@@ -313,6 +382,15 @@ export function CartPanel({ payButtonRef }: CartPanelProps) {
       <ReceiptPreview
         sale={completedSale}
         onClose={() => setCompletedSale(null)}
+      />
+
+      {/* VietQR payment dialog */}
+      <VietQRDialog
+        amount={totalAmount}
+        isOpen={showQRDialog}
+        onClose={() => setShowQRDialog(false)}
+        onConfirmPaid={handlePay}
+        customerCode={selectedCustomerCode}
       />
     </div>
   );

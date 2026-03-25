@@ -183,20 +183,20 @@ export default function PosPage() {
       </header>
 
       {/* Main content: 2-panel layout */}
-      <main className="flex flex-1 overflow-hidden">
+      <main className="flex flex-col md:flex-row flex-1 overflow-hidden">
         {/* Left panel: product search (60%) */}
-        <div className="flex flex-col w-[60%] min-w-0 border-r overflow-hidden">
+        <div className="flex flex-col h-[55vh] md:h-auto md:w-[60%] min-w-0 border-b md:border-b-0 md:border-r overflow-hidden">
           <ProductSearch searchInputRef={searchInputRef} />
         </div>
 
         {/* Right panel: cart (40%) */}
-        <div className="flex flex-col w-[40%] min-w-0 overflow-hidden">
+        <div className="flex flex-col flex-1 md:flex-none md:w-[40%] min-w-0 overflow-hidden">
           <CartPanel payButtonRef={payButtonRef} />
         </div>
       </main>
 
       {/* Keyboard shortcut hints */}
-      <footer className="hidden lg:flex items-center gap-4 px-4 h-8 bg-gray-50 border-t text-[10px] text-muted-foreground shrink-0">
+      <footer className="hidden lg:flex items-center gap-4 px-4 h-8 bg-muted border-t text-[10px] text-muted-foreground shrink-0">
         <span><kbd className="px-1 py-0.5 bg-white border rounded text-[10px]">F1</kbd> Tìm kiếm</span>
         <span><kbd className="px-1 py-0.5 bg-white border rounded text-[10px]">F8</kbd> Tiền mặt</span>
         <span><kbd className="px-1 py-0.5 bg-white border rounded text-[10px]">F9</kbd> Chuyển khoản</span>

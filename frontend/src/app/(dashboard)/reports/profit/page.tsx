@@ -43,15 +43,15 @@ export default function ProfitReportPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Báo cáo lợi nhuận</h1>
+      <h1 className="text-2xl font-bold text-foreground">Báo cáo lợi nhuận</h1>
 
       <div className="flex flex-wrap gap-3 items-end">
         <div className="space-y-1">
-          <Label className="text-xs text-gray-500">Từ ngày</Label>
+          <Label className="text-xs text-muted-foreground">Từ ngày</Label>
           <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-[140px]" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs text-gray-500">Đến ngày</Label>
+          <Label className="text-xs text-muted-foreground">Đến ngày</Label>
           <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-[140px]" />
         </div>
       </div>
@@ -59,25 +59,25 @@ export default function ProfitReportPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="pt-4">
-            <p className="text-xs text-gray-500">Doanh thu</p>
+            <p className="text-xs text-muted-foreground">Doanh thu</p>
             <p className="text-xl font-bold text-blue-600 mt-1">{formatCurrency(totalRevenue)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4">
-            <p className="text-xs text-gray-500">Giá vốn hàng bán</p>
-            <p className="text-xl font-bold text-gray-700 mt-1">{formatCurrency(totalCost)}</p>
+            <p className="text-xs text-muted-foreground">Giá vốn hàng bán</p>
+            <p className="text-xl font-bold text-foreground mt-1">{formatCurrency(totalCost)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4">
-            <p className="text-xs text-gray-500">Lãi gộp</p>
+            <p className="text-xs text-muted-foreground">Lãi gộp</p>
             <p className="text-xl font-bold text-green-600 mt-1">{formatCurrency(totalProfit)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4">
-            <p className="text-xs text-gray-500">Biên lợi nhuận</p>
+            <p className="text-xs text-muted-foreground">Biên lợi nhuận</p>
             <p className="text-xl font-bold text-purple-600 mt-1">{margin}%</p>
           </CardContent>
         </Card>
@@ -89,7 +89,7 @@ export default function ProfitReportPage() {
           {isLoading ? (
             <Skeleton className="h-72 w-full" />
           ) : profits.length === 0 ? (
-            <div className="h-72 flex items-center justify-center text-gray-400">Không có dữ liệu</div>
+            <div className="h-72 flex items-center justify-center text-muted-foreground">Không có dữ liệu</div>
           ) : (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={profits} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
@@ -118,7 +118,7 @@ export default function ProfitReportPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-left text-gray-500">
+                <tr className="border-b text-left text-muted-foreground">
                   <th className="pb-3 pr-4 font-medium">Kỳ</th>
                   <th className="pb-3 pr-4 font-medium text-right">Doanh thu</th>
                   <th className="pb-3 pr-4 font-medium text-right">Giá vốn</th>
@@ -126,19 +126,19 @@ export default function ProfitReportPage() {
                   <th className="pb-3 font-medium text-right">Biên LN</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-border">
                 {profits.length === 0 ? (
-                  <tr><td colSpan={5} className="py-8 text-center text-gray-400">Không có dữ liệu</td></tr>
+                  <tr><td colSpan={5} className="py-8 text-center text-muted-foreground">Không có dữ liệu</td></tr>
                 ) : profits.map((r) => {
                   const m = r.revenue > 0 ? ((r.profit / r.revenue) * 100).toFixed(1) : '0';
                   return (
-                    <tr key={r.period} className="hover:bg-gray-50">
+                    <tr key={r.period} className="hover:bg-muted">
                       <td className="py-3 pr-4 font-medium">{r.period}</td>
                       <td className="py-3 pr-4 text-right text-blue-600">{formatCurrency(r.revenue)}</td>
-                      <td className="py-3 pr-4 text-right text-gray-500">{formatCurrency(r.cost)}</td>
+                      <td className="py-3 pr-4 text-right text-muted-foreground">{formatCurrency(r.cost)}</td>
                       <td className="py-3 pr-4 text-right text-green-600 font-medium">{formatCurrency(r.profit)}</td>
                       <td className="py-3 text-right">
-                        <span className={parseFloat(m) >= 20 ? 'text-green-600 font-medium' : 'text-gray-500'}>{m}%</span>
+                        <span className={parseFloat(m) >= 20 ? 'text-green-600 font-medium' : 'text-muted-foreground'}>{m}%</span>
                       </td>
                     </tr>
                   );

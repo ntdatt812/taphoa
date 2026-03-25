@@ -132,7 +132,7 @@ export default function UsersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Quản lý người dùng</h1>
+        <h1 className="text-2xl font-bold text-foreground">Quản lý người dùng</h1>
         <Button onClick={openCreate}>
           <Plus className="w-4 h-4 mr-2" />
           Thêm mới
@@ -155,7 +155,7 @@ export default function UsersPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-3 pr-4 font-medium">Họ và tên</th>
                     <th className="pb-3 pr-4 font-medium">Email</th>
                     <th className="pb-3 pr-4 font-medium">SĐT</th>
@@ -165,26 +165,26 @@ export default function UsersPage() {
                     <th className="pb-3 font-medium text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border">
                   {users.length === 0 ? (
-                    <tr><td colSpan={7} className="py-8 text-center text-gray-400">Không có người dùng nào</td></tr>
+                    <tr><td colSpan={7} className="py-8 text-center text-muted-foreground">Không có người dùng nào</td></tr>
                   ) : users.map((u: User) => {
-                    const roleInfo = ROLE_MAP[u.role] ?? { label: u.role, color: 'bg-gray-100 text-gray-700' };
+                    const roleInfo = ROLE_MAP[u.role] ?? { label: u.role, color: 'bg-muted text-foreground' };
                     return (
-                      <tr key={u.id} className="hover:bg-gray-50">
+                      <tr key={u.id} className="hover:bg-muted">
                         <td className="py-3 pr-4 font-medium">{u.fullName}</td>
-                        <td className="py-3 pr-4 text-gray-500">{u.email}</td>
-                        <td className="py-3 pr-4 text-gray-500">{u.phone ?? '—'}</td>
+                        <td className="py-3 pr-4 text-muted-foreground">{u.email}</td>
+                        <td className="py-3 pr-4 text-muted-foreground">{u.phone ?? '—'}</td>
                         <td className="py-3 pr-4">
                           <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${roleInfo.color}`}>
                             {roleInfo.label}
                           </span>
                         </td>
-                        <td className="py-3 pr-4 text-gray-500 text-xs">
+                        <td className="py-3 pr-4 text-muted-foreground text-xs">
                           {u.lastLoginAt ? formatDateTime(u.lastLoginAt) : '—'}
                         </td>
                         <td className="py-3 pr-4">
-                          <Badge className={u.isActive ? 'bg-green-100 text-green-700 hover:bg-green-100' : 'bg-gray-100 text-gray-700 hover:bg-gray-100'}>
+                          <Badge className={u.isActive ? 'bg-green-100 text-green-700 hover:bg-green-100' : 'bg-muted text-foreground hover:bg-muted'}>
                             {u.isActive ? 'Hoạt động' : 'Vô hiệu'}
                           </Badge>
                         </td>
@@ -215,7 +215,7 @@ export default function UsersPage() {
 
           {meta && meta.totalPages > 1 && (
             <div className="flex items-center justify-between mt-4 pt-4 border-t">
-              <p className="text-sm text-gray-500">Tổng {meta.total} người dùng</p>
+              <p className="text-sm text-muted-foreground">Tổng {meta.total} người dùng</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Trước</Button>
                 <span className="flex items-center text-sm px-2">{page} / {meta.totalPages}</span>

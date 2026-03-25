@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -36,7 +36,7 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
-export default function PaymentNewPage() {
+function PaymentNewPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const createPayment = useCreatePayment();
@@ -103,7 +103,7 @@ export default function PaymentNewPage() {
         <Link href="/debts">
           <Button variant="ghost" size="icon"><ArrowLeft className="w-4 h-4" /></Button>
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900">Tạo phiếu thanh toán</h1>
+        <h1 className="text-2xl font-bold text-foreground">Tạo phiếu thanh toán</h1>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -150,8 +150,8 @@ export default function PaymentNewPage() {
             </div>
 
             {selectedParty && (
-              <div className="bg-gray-50 rounded-lg p-3 text-sm">
-                <p className="text-gray-500">Nợ hiện tại</p>
+              <div className="bg-muted rounded-lg p-3 text-sm">
+                <p className="text-muted-foreground">Nợ hiện tại</p>
                 <p className={`text-xl font-bold ${selectedParty.currentDebt > 0 ? 'text-red-600' : 'text-green-600'}`}>
                   {formatCurrency(selectedParty.currentDebt)}
                 </p>
@@ -206,5 +206,13 @@ export default function PaymentNewPage() {
         </div>
       </form>
     </div>
+  );
+}
+
+export default function PaymentNewPage() {
+  return (
+    <Suspense fallback={<div className="p-6">Đang tải...</div>}>
+      <PaymentNewPageContent />
+    </Suspense>
   );
 }

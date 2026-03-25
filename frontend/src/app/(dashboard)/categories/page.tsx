@@ -68,15 +68,15 @@ function CategoryRow({
 }) {
   return (
     <>
-      <tr className="hover:bg-gray-50 border-b">
+      <tr className="hover:bg-muted border-b">
         <td className="py-3 pr-4">
           <span style={{ paddingLeft: depth * 20 }} className="flex items-center gap-2">
-            {depth > 0 && <span className="text-gray-300">└</span>}
+            {depth > 0 && <span className="text-muted-foreground/40">└</span>}
             <span className="font-medium">{cat.name}</span>
           </span>
         </td>
-        <td className="py-3 pr-4 text-sm text-gray-500 font-mono">{cat.slug}</td>
-        <td className="py-3 pr-4 text-sm text-gray-500">{cat._count?.products ?? 0}</td>
+        <td className="py-3 pr-4 text-sm text-muted-foreground font-mono">{cat.slug}</td>
+        <td className="py-3 pr-4 text-sm text-muted-foreground">{cat._count?.products ?? 0}</td>
         <td className="py-3 pr-4">
           {cat.isActive
             ? <Badge className="bg-green-100 text-green-700 hover:bg-green-100">Hoạt động</Badge>
@@ -186,7 +186,7 @@ export default function CategoriesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Danh mục</h1>
+        <h1 className="text-2xl font-bold text-foreground">Danh mục</h1>
         <Button onClick={openCreate}>
           <Plus className="w-4 h-4 mr-2" />
           Thêm mới
@@ -203,7 +203,7 @@ export default function CategoriesPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-3 pr-4 font-medium">Tên</th>
                     <th className="pb-3 pr-4 font-medium">Slug</th>
                     <th className="pb-3 pr-4 font-medium">SP</th>
@@ -214,7 +214,7 @@ export default function CategoriesPage() {
                 <tbody>
                   {roots.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-gray-400">Chưa có danh mục nào</td>
+                      <td colSpan={5} className="py-8 text-center text-muted-foreground">Chưa có danh mục nào</td>
                     </tr>
                   ) : roots.map(cat => (
                     <CategoryRow

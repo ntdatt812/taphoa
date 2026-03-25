@@ -76,7 +76,7 @@ export default function ProductsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Sản phẩm</h1>
+        <h1 className="text-2xl font-bold text-foreground">Sản phẩm</h1>
         <Link href="/products/new">
           <Button>
             <Plus className="w-4 h-4 mr-2" />
@@ -89,7 +89,7 @@ export default function ProductsPage() {
         <CardHeader className="pb-4">
           <div className="flex flex-wrap gap-3">
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Tìm SKU, tên sản phẩm..."
                 value={search}
@@ -131,7 +131,7 @@ export default function ProductsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-3 pr-4 font-medium">SKU</th>
                     <th className="pb-3 pr-4 font-medium">Tên sản phẩm</th>
                     <th className="pb-3 pr-4 font-medium">Danh mục</th>
@@ -142,21 +142,21 @@ export default function ProductsPage() {
                     <th className="pb-3 font-medium text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border">
                   {products.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-gray-400">
+                      <td colSpan={8} className="py-8 text-center text-muted-foreground">
                         Không có sản phẩm nào
                       </td>
                     </tr>
                   ) : products.map((p: Product) => {
                     const defaultUnit = p.units?.find(u => u.isDefault);
                     return (
-                      <tr key={p.id} className="hover:bg-gray-50">
-                        <td className="py-3 pr-4 font-mono text-xs text-gray-600">{p.sku}</td>
+                      <tr key={p.id} className="hover:bg-muted">
+                        <td className="py-3 pr-4 font-mono text-xs text-foreground">{p.sku}</td>
                         <td className="py-3 pr-4 font-medium">{p.name}</td>
-                        <td className="py-3 pr-4 text-gray-500">{p.category?.name ?? '—'}</td>
-                        <td className="py-3 pr-4 text-gray-500">{p.baseUnit}</td>
+                        <td className="py-3 pr-4 text-muted-foreground">{p.category?.name ?? '—'}</td>
+                        <td className="py-3 pr-4 text-muted-foreground">{p.baseUnit}</td>
                         <td className="py-3 pr-4 text-right">
                           {defaultUnit ? formatCurrency(defaultUnit.salePrice) : '—'}
                         </td>
@@ -195,7 +195,7 @@ export default function ProductsPage() {
 
           {meta && meta.totalPages > 1 && (
             <div className="flex items-center justify-between mt-4 pt-4 border-t">
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 Tổng {meta.total} sản phẩm
               </p>
               <div className="flex gap-2">

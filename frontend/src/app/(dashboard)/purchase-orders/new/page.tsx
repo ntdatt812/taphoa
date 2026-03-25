@@ -112,7 +112,7 @@ export default function PurchaseOrderNewPage() {
         <Link href="/purchase-orders">
           <Button variant="ghost" size="icon"><ArrowLeft className="w-4 h-4" /></Button>
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900">Tạo đơn nhập hàng</h1>
+        <h1 className="text-2xl font-bold text-foreground">Tạo đơn nhập hàng</h1>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -162,7 +162,7 @@ export default function PurchaseOrderNewPage() {
           <CardContent className="space-y-4">
             {errors.items?.root && <p className="text-sm text-red-500">{errors.items.root.message}</p>}
             {fields.length === 0 && (
-              <p className="text-center py-8 text-gray-400">Chưa có sản phẩm nào. Nhấn "Thêm sản phẩm" để bắt đầu.</p>
+              <p className="text-center py-8 text-muted-foreground">Chưa có sản phẩm nào. Nhấn "Thêm sản phẩm" để bắt đầu.</p>
             )}
             {fields.map((field, index) => {
               const item = items[index];
@@ -170,7 +170,7 @@ export default function PurchaseOrderNewPage() {
               return (
                 <div key={field.id} className="border rounded-lg p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-gray-700">Sản phẩm #{index + 1}</span>
+                    <span className="text-sm font-medium text-foreground">Sản phẩm #{index + 1}</span>
                     <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-red-500" onClick={() => remove(index)}>
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
@@ -179,7 +179,7 @@ export default function PurchaseOrderNewPage() {
                   <div className="relative">
                     <Label className="text-xs">Sản phẩm *</Label>
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
                         placeholder={item?.productName || 'Tìm sản phẩm...'}
                         className="pl-9 h-9"
@@ -196,10 +196,10 @@ export default function PurchaseOrderNewPage() {
                           <button
                             key={p.id}
                             type="button"
-                            className="w-full text-left px-3 py-2 hover:bg-gray-50 text-sm"
+                            className="w-full text-left px-3 py-2 hover:bg-muted text-sm"
                             onClick={() => selectProduct(p, index)}
                           >
-                            <span className="font-mono text-xs text-gray-400 mr-2">{p.sku}</span>
+                            <span className="font-mono text-xs text-muted-foreground mr-2">{p.sku}</span>
                             {p.name}
                           </button>
                         ))}
@@ -225,7 +225,7 @@ export default function PurchaseOrderNewPage() {
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs">Thành tiền</Label>
-                      <div className="h-9 flex items-center px-3 bg-gray-50 rounded-md text-sm font-medium">
+                      <div className="h-9 flex items-center px-3 bg-muted rounded-md text-sm font-medium">
                         {formatCurrency(lineTotal)}
                       </div>
                     </div>
@@ -240,11 +240,11 @@ export default function PurchaseOrderNewPage() {
           <CardContent className="pt-6">
             <div className="flex flex-col items-end gap-3 max-w-sm ml-auto">
               <div className="flex justify-between w-full text-sm">
-                <span className="text-gray-500">Tổng tiền hàng</span>
+                <span className="text-muted-foreground">Tổng tiền hàng</span>
                 <span className="font-bold text-lg">{formatCurrency(totalAmount)}</span>
               </div>
               <div className="flex justify-between w-full items-center gap-4">
-                <Label className="text-sm text-gray-500 shrink-0">Đã thanh toán</Label>
+                <Label className="text-sm text-muted-foreground shrink-0">Đã thanh toán</Label>
                 <Input
                   type="number"
                   {...register('paidAmount')}
@@ -254,7 +254,7 @@ export default function PurchaseOrderNewPage() {
                 />
               </div>
               <div className="flex justify-between w-full text-sm border-t pt-3">
-                <span className="text-gray-500">Còn nợ</span>
+                <span className="text-muted-foreground">Còn nợ</span>
                 <span className="font-bold text-red-600">
                   {formatCurrency(totalAmount - (Number(watch('paidAmount')) || 0))}
                 </span>

@@ -8,24 +8,51 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogClose,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sale } from '@/types';
+import { printReceipt } from '@/lib/print';
+import { renderReceiptHtml } from './receipt-template';
 
 interface ReceiptPreviewProps {
   sale: Sale | null;
   onClose: () => void;
 }
 
-const STORE_NAME = 'Tạp Hoá Phát Đạt';
-const STORE_ADDRESS = '123 Đường Lê Lợi, P. Bến Nghé, Q.1, TP.HCM';
-const STORE_PHONE = '0901 234 567';
+const STORE_INFO = {
+  name: 'Tạp Hoá Phát Đạt',
+  address: '123 Đường Lê Lợi, P. Bến Nghé, Q.1, TP.HCM',
+  phone: '0901 234 567',
+};
+
+const AUTO_PRINT_KEY = 'pos_auto_print';
 
 export function ReceiptPreview({ sale, onClose }: ReceiptPreviewProps) {
-  const handlePrint = () => {
-    window.print();
+  const [autoPrint, setAutoPrint] = React.useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem(AUTO_PRINT_KEY) === 'true';
+  });
+
+  const handlePrint = React.useCallback(() => {
+    if (!sale) return;
+    const html = renderReceiptHtml(sale, STORE_INFO, '80mm');
+    printReceipt(html);
+  }, [sale]);
+
+  // Auto-print when a new sale arrives and preference is enabled
+  React.useEffect(() => {
+    if (sale && autoPrint) {
+      // Small delay so the dialog has mounted first
+      const timer = setTimeout(handlePrint, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [sale?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toggleAutoPrint = () => {
+    const next = !autoPrint;
+    setAutoPrint(next);
+    localStorage.setItem(AUTO_PRINT_KEY, String(next));
   };
 
   if (!sale) return null;
@@ -44,9 +71,9 @@ export function ReceiptPreview({ sale, onClose }: ReceiptPreviewProps) {
         <div id="receipt-content" className="text-sm font-mono">
           {/* Store header */}
           <div className="text-center mb-4">
-            <h2 className="text-xl font-bold uppercase">{STORE_NAME}</h2>
-            <p className="text-xs text-muted-foreground mt-1">{STORE_ADDRESS}</p>
-            <p className="text-xs text-muted-foreground">ĐT: {STORE_PHONE}</p>
+            <h2 className="text-xl font-bold uppercase">{STORE_INFO.name}</h2>
+            <p className="text-xs text-muted-foreground mt-1">{STORE_INFO.address}</p>
+            <p className="text-xs text-muted-foreground">ĐT: {STORE_INFO.phone}</p>
           </div>
 
           <Separator className="my-3" />
@@ -103,7 +130,7 @@ export function ReceiptPreview({ sale, onClose }: ReceiptPreviewProps) {
               {sale.items?.map((item, idx) => {
                 const itemTotal = item.unitPrice * item.quantity - (item.discount ?? 0) * item.quantity;
                 return (
-                  <tr key={item.id} className={cn('border-b border-dashed', idx % 2 === 0 ? '' : 'bg-gray-50/50')}>
+                  <tr key={item.id} className={cn('border-b border-dashed', idx % 2 === 0 ? '' : 'bg-muted/50')}>
                     <td className="py-1.5 pr-2">
                       <div className="font-medium leading-tight">
                         {item.product?.name ?? '—'}
@@ -174,15 +201,27 @@ export function ReceiptPreview({ sale, onClose }: ReceiptPreviewProps) {
         </div>
 
         {/* Actions */}
-        <div className="flex gap-2 mt-4 print:hidden">
-          <Button onClick={handlePrint} className="flex-1 gap-2">
-            <Printer className="h-4 w-4" />
-            In hoá đơn
-          </Button>
-          <Button variant="outline" onClick={onClose} className="gap-2">
-            <X className="h-4 w-4" />
-            Đóng
-          </Button>
+        <div className="flex flex-col gap-2 mt-4 print:hidden">
+          <div className="flex gap-2">
+            <Button onClick={handlePrint} className="flex-1 gap-2">
+              <Printer className="h-4 w-4" />
+              In hoá đơn
+            </Button>
+            <Button variant="outline" onClick={onClose} className="gap-2">
+              <X className="h-4 w-4" />
+              Đóng
+            </Button>
+          </div>
+          {/* Auto-print preference */}
+          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={autoPrint}
+              onChange={toggleAutoPrint}
+              className="accent-primary"
+            />
+            Tự động in sau mỗi lần bán hàng
+          </label>
         </div>
       </DialogContent>
     </Dialog>

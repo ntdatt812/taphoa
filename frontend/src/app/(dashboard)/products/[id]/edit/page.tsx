@@ -6,7 +6,7 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { Plus, Trash2, ArrowLeft } from 'lucide-react';
+import { Plus, Trash2, ArrowLeft, History } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
   useProduct,
   useUpdateProduct,
   useAddUnit,
@@ -29,6 +35,8 @@ import {
   useRemoveUnit,
 } from '@/hooks/use-products';
 import { useCategories } from '@/hooks/use-categories';
+import { usePriceHistory } from '@/hooks/use-price-history';
+import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { ProductUnit } from '@/types';
 
 const unitSchema = z.object({
@@ -56,6 +64,61 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
+interface PriceHistoryDialogProps {
+  productId: string;
+  unitId: string;
+  unitName: string;
+  open: boolean;
+  onClose: () => void;
+}
+
+function PriceHistoryDialog({ productId, unitId, unitName, open, onClose }: PriceHistoryDialogProps) {
+  const { data, isLoading } = usePriceHistory(productId, unitId);
+  const entries = data?.data ?? [];
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Lịch sử giá — {unitName}</DialogTitle>
+        </DialogHeader>
+        {isLoading ? (
+          <div className="space-y-2 py-4">
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+          </div>
+        ) : entries.length === 0 ? (
+          <p className="text-sm text-muted-foreground py-6 text-center">Chưa có lịch sử thay đổi giá</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-muted-foreground">
+                  <th className="pb-2 pr-3 font-medium">Ngày</th>
+                  <th className="pb-2 pr-3 font-medium text-right">Giá cũ</th>
+                  <th className="pb-2 pr-3 font-medium text-right">Giá mới</th>
+                  <th className="pb-2 font-medium">Người thay đổi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {entries.map((entry) => (
+                  <tr key={entry.id} className="hover:bg-muted">
+                    <td className="py-2 pr-3 text-muted-foreground whitespace-nowrap">{formatDateTime(entry.changedAt)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums text-muted-foreground">{formatCurrency(entry.oldPrice)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums font-medium text-green-600">{formatCurrency(entry.newPrice)}</td>
+                    <td className="py-2 text-foreground">{entry.user?.fullName ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function ProductEditPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -68,6 +131,8 @@ export default function ProductEditPage() {
 
   const categories = catData?.data ?? [];
   const product = data?.data;
+
+  const [priceHistoryUnit, setPriceHistoryUnit] = useState<{ unitId: string; unitName: string } | null>(null);
 
   const {
     register,
@@ -154,7 +219,7 @@ export default function ProductEditPage() {
 
   if (!product) {
     return (
-      <div className="text-center py-16 text-gray-500">
+      <div className="text-center py-16 text-muted-foreground">
         Không tìm thấy sản phẩm
       </div>
     );
@@ -168,7 +233,7 @@ export default function ProductEditPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900">Chỉnh sửa sản phẩm</h1>
+        <h1 className="text-2xl font-bold text-foreground">Chỉnh sửa sản phẩm</h1>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -249,51 +314,69 @@ export default function ProductEditPage() {
             </Button>
           </CardHeader>
           <CardContent className="space-y-4">
-            {fields.map((field, index) => (
-              <div key={field.id} className="border rounded-lg p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">Đơn vị #{index + 1}</span>
-                  <div className="flex items-center gap-3">
-                    <label className="flex items-center gap-2 text-sm cursor-pointer">
-                      <input type="checkbox" {...register(`units.${index}.isDefault`)} className="rounded" />
-                      Mặc định
-                    </label>
-                    {fields.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-red-500 hover:text-red-700"
-                        onClick={() => remove(index)}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    )}
+            {fields.map((field, index) => {
+              // Use product.units[index].id to get the saved DB unit id
+              // (units are loaded in the same order via reset())
+              const savedUnitId = product.units?.[index]?.id;
+              const savedUnitName = product.units?.[index]?.unitName ?? `Đơn vị #${index + 1}`;
+              return (
+                <div key={field.id} className="border rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-foreground">Đơn vị #{index + 1}</span>
+                    <div className="flex items-center gap-2">
+                      {savedUnitId && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                          onClick={() => setPriceHistoryUnit({ unitId: savedUnitId, unitName: savedUnitName })}
+                        >
+                          <History className="w-3.5 h-3.5 mr-1" />
+                          Lịch sử giá
+                        </Button>
+                      )}
+                      <label className="flex items-center gap-2 text-sm cursor-pointer">
+                        <input type="checkbox" {...register(`units.${index}.isDefault`)} className="rounded" />
+                        Mặc định
+                      </label>
+                      {fields.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-red-500 hover:text-red-700"
+                          onClick={() => remove(index)}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs">Tên đơn vị *</Label>
+                      <Input {...register(`units.${index}.unitName`)} className="h-9" />
+                      {errors.units?.[index]?.unitName && (
+                        <p className="text-xs text-red-500">{errors.units[index]?.unitName?.message}</p>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Tỷ lệ quy đổi</Label>
+                      <Input type="number" {...register(`units.${index}.conversionRate`)} className="h-9" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Giá bán</Label>
+                      <Input type="number" {...register(`units.${index}.salePrice`)} className="h-9" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Barcode</Label>
+                      <Input {...register(`units.${index}.barcode`)} className="h-9" />
+                    </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <div className="space-y-1">
-                    <Label className="text-xs">Tên đơn vị *</Label>
-                    <Input {...register(`units.${index}.unitName`)} className="h-9" />
-                    {errors.units?.[index]?.unitName && (
-                      <p className="text-xs text-red-500">{errors.units[index]?.unitName?.message}</p>
-                    )}
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs">Tỷ lệ quy đổi</Label>
-                    <Input type="number" {...register(`units.${index}.conversionRate`)} className="h-9" />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs">Giá bán</Label>
-                    <Input type="number" {...register(`units.${index}.salePrice`)} className="h-9" />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs">Barcode</Label>
-                    <Input {...register(`units.${index}.barcode`)} className="h-9" />
-                  </div>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </CardContent>
         </Card>
 
@@ -306,6 +389,16 @@ export default function ProductEditPage() {
           </Button>
         </div>
       </form>
+
+      {priceHistoryUnit && (
+        <PriceHistoryDialog
+          productId={id}
+          unitId={priceHistoryUnit.unitId}
+          unitName={priceHistoryUnit.unitName}
+          open={!!priceHistoryUnit}
+          onClose={() => setPriceHistoryUnit(null)}
+        />
+      )}
     </div>
   );
 }

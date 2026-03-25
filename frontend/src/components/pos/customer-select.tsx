@@ -15,8 +15,13 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useCustomers } from '@/hooks/use-customers';
 import { usePosStore } from '@/stores/pos-store';
+import { Customer } from '@/types';
 
-export function CustomerSelect() {
+interface CustomerSelectProps {
+  onCustomerSelect?: (customer: Customer | null) => void;
+}
+
+export function CustomerSelect({ onCustomerSelect }: CustomerSelectProps) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState('');
 
@@ -24,10 +29,11 @@ export function CustomerSelect() {
   const { data: customersData } = useCustomers({ search, limit: 20 });
   const customers = customersData?.data?.data ?? [];
 
-  const handleSelect = (id: string | null, name: string) => {
+  const handleSelect = (id: string | null, name: string, customer: Customer | null) => {
     setCustomer(id, name);
     setOpen(false);
     setSearch('');
+    onCustomerSelect?.(customer);
   };
 
   return (
@@ -60,7 +66,7 @@ export function CustomerSelect() {
             <CommandGroup>
               <CommandItem
                 value="__khach_le__"
-                onSelect={() => handleSelect(null, '')}
+                onSelect={() => handleSelect(null, '', null)}
                 className="cursor-pointer"
               >
                 <Check
@@ -78,7 +84,7 @@ export function CustomerSelect() {
                 <CommandItem
                   key={customer.id}
                   value={`${customer.name} ${customer.phone ?? ''}`}
-                  onSelect={() => handleSelect(customer.id, customer.name)}
+                  onSelect={() => handleSelect(customer.id, customer.name, customer)}
                   className="cursor-pointer"
                 >
                   <Check
@@ -91,6 +97,9 @@ export function CustomerSelect() {
                     <span className="font-medium truncate">{customer.name}</span>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       {customer.phone && <span>{customer.phone}</span>}
+                      {customer.discountPercent > 0 && (
+                        <span className="text-blue-500">CK {customer.discountPercent}%</span>
+                      )}
                       {customer.currentDebt > 0 && (
                         <span className="text-red-500">
                           Nợ: {formatCurrency(customer.currentDebt)}

@@ -59,7 +59,7 @@ export default function SalesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Hoá đơn bán hàng</h1>
+        <h1 className="text-2xl font-bold text-foreground">Hoá đơn bán hàng</h1>
       </div>
 
       <Card>
@@ -95,7 +95,7 @@ export default function SalesPage() {
             </Select>
             <div className="flex gap-2 items-center">
               <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-[140px]" />
-              <span className="text-gray-400 text-sm">—</span>
+              <span className="text-muted-foreground text-sm">—</span>
               <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-[140px]" />
             </div>
           </div>
@@ -109,7 +109,7 @@ export default function SalesPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-3 pr-4 font-medium">Mã HD</th>
                     <th className="pb-3 pr-4 font-medium">Khách hàng</th>
                     <th className="pb-3 pr-4 font-medium">Ngày</th>
@@ -121,28 +121,28 @@ export default function SalesPage() {
                     <th className="pb-3 font-medium text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border">
                   {sales.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-gray-400">Không có hoá đơn nào</td>
+                      <td colSpan={9} className="py-8 text-center text-muted-foreground">Không có hoá đơn nào</td>
                     </tr>
                   ) : sales.map((sale: Sale) => {
                     const statusInfo = STATUS_MAP[sale.status] ?? { label: sale.status, variant: 'secondary' as const };
                     const profitPct = sale.totalAmount > 0 ? ((sale.profit / sale.totalAmount) * 100).toFixed(1) : '0';
                     return (
-                      <tr key={sale.id} className="hover:bg-gray-50">
+                      <tr key={sale.id} className="hover:bg-muted">
                         <td className="py-3 pr-4 font-mono text-xs font-medium">{sale.code}</td>
-                        <td className="py-3 pr-4">{sale.customer?.name ?? <span className="text-gray-400 italic">Khách lẻ</span>}</td>
-                        <td className="py-3 pr-4 text-gray-500 text-xs">{formatDateTime(sale.soldAt)}</td>
+                        <td className="py-3 pr-4">{sale.customer?.name ?? <span className="text-muted-foreground italic">Khách lẻ</span>}</td>
+                        <td className="py-3 pr-4 text-muted-foreground text-xs">{formatDateTime(sale.soldAt)}</td>
                         <td className="py-3 pr-4 text-right font-medium">{formatCurrency(sale.totalAmount)}</td>
-                        <td className="py-3 pr-4 text-right text-gray-500">{formatCurrency(sale.totalCost)}</td>
+                        <td className="py-3 pr-4 text-right text-muted-foreground">{formatCurrency(sale.totalCost)}</td>
                         <td className="py-3 pr-4 text-right">
                           <span className={sale.profit >= 0 ? 'text-green-600' : 'text-red-600'}>
                             {formatCurrency(sale.profit)}
                           </span>
-                          <span className="text-xs text-gray-400 ml-1">({profitPct}%)</span>
+                          <span className="text-xs text-muted-foreground ml-1">({profitPct}%)</span>
                         </td>
-                        <td className="py-3 pr-4 text-gray-500 text-xs">{PAYMENT_MAP[sale.paymentMethod] ?? sale.paymentMethod}</td>
+                        <td className="py-3 pr-4 text-muted-foreground text-xs">{PAYMENT_MAP[sale.paymentMethod] ?? sale.paymentMethod}</td>
                         <td className="py-3 pr-4">
                           <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                         </td>
@@ -163,7 +163,7 @@ export default function SalesPage() {
 
           {meta && meta.totalPages > 1 && (
             <div className="flex items-center justify-between mt-4 pt-4 border-t">
-              <p className="text-sm text-gray-500">Tổng {meta.total} hoá đơn</p>
+              <p className="text-sm text-muted-foreground">Tổng {meta.total} hoá đơn</p>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Trước</Button>
                 <span className="flex items-center text-sm px-2">{page} / {meta.totalPages}</span>

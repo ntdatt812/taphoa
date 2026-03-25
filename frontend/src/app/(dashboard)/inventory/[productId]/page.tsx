@@ -41,7 +41,7 @@ export default function InventoryDetailPage() {
   }
 
   if (!product) {
-    return <div className="text-center py-16 text-gray-500">Không tìm thấy sản phẩm</div>;
+    return <div className="text-center py-16 text-muted-foreground">Không tìm thấy sản phẩm</div>;
   }
 
   return (
@@ -52,7 +52,7 @@ export default function InventoryDetailPage() {
             <ArrowLeft className="w-4 h-4" />
           </Button>
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900">Chi tiết tồn kho</h1>
+        <h1 className="text-2xl font-bold text-foreground">Chi tiết tồn kho</h1>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -62,23 +62,23 @@ export default function InventoryDetailPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-500">SKU</span>
+              <span className="text-muted-foreground">SKU</span>
               <span className="font-mono font-medium">{product.sku}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Tên sản phẩm</span>
+              <span className="text-muted-foreground">Tên sản phẩm</span>
               <span className="font-medium">{product.name}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Danh mục</span>
+              <span className="text-muted-foreground">Danh mục</span>
               <span>{product.category?.name ?? '—'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Đơn vị gốc</span>
+              <span className="text-muted-foreground">Đơn vị gốc</span>
               <span>{product.baseUnit}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Tồn kho tối thiểu</span>
+              <span className="text-muted-foreground">Tồn kho tối thiểu</span>
               <span>{formatNumber(product.minStock)}</span>
             </div>
           </CardContent>
@@ -90,21 +90,21 @@ export default function InventoryDetailPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-500">Tồn kho hiện tại</span>
-              <span className="text-xl font-bold text-gray-900">
+              <span className="text-muted-foreground">Tồn kho hiện tại</span>
+              <span className="text-xl font-bold text-foreground">
                 {formatNumber(inventory?.quantity ?? 0)} {product.baseUnit}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Giá vốn trung bình</span>
+              <span className="text-muted-foreground">Giá vốn trung bình</span>
               <span className="font-medium">{formatCurrency(inventory?.costPrice ?? 0)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Tổng giá trị tồn kho</span>
+              <span className="text-muted-foreground">Tổng giá trị tồn kho</span>
               <span className="font-bold text-blue-600">{formatCurrency(inventory?.totalCostValue ?? 0)}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-500">Trạng thái</span>
+              <span className="text-muted-foreground">Trạng thái</span>
               {(inventory?.quantity ?? 0) === 0
                 ? <Badge variant="destructive">Hết hàng</Badge>
                 : (inventory?.quantity ?? 0) < product.minStock
@@ -129,7 +129,7 @@ export default function InventoryDetailPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left text-gray-500">
+                  <tr className="border-b text-left text-muted-foreground">
                     <th className="pb-3 pr-4 font-medium">Ngày</th>
                     <th className="pb-3 pr-4 font-medium">Loại</th>
                     <th className="pb-3 pr-4 font-medium text-right">SL thay đổi</th>
@@ -139,16 +139,16 @@ export default function InventoryDetailPage() {
                     <th className="pb-3 font-medium">Ghi chú</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border">
                   {transactions.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-gray-400">Chưa có giao dịch nào</td>
+                      <td colSpan={7} className="py-8 text-center text-muted-foreground">Chưa có giao dịch nào</td>
                     </tr>
                   ) : transactions.map((tx: any) => {
-                    const typeInfo = TRANSACTION_TYPE_LABELS[tx.transactionType] ?? { label: tx.transactionType, color: 'bg-gray-100 text-gray-700' };
+                    const typeInfo = TRANSACTION_TYPE_LABELS[tx.transactionType] ?? { label: tx.transactionType, color: 'bg-muted text-foreground' };
                     return (
-                      <tr key={tx.id} className="hover:bg-gray-50">
-                        <td className="py-3 pr-4 text-gray-500">{formatDateTime(tx.createdAt)}</td>
+                      <tr key={tx.id} className="hover:bg-muted">
+                        <td className="py-3 pr-4 text-muted-foreground">{formatDateTime(tx.createdAt)}</td>
                         <td className="py-3 pr-4">
                           <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${typeInfo.color}`}>
                             {typeInfo.label}
@@ -157,10 +157,10 @@ export default function InventoryDetailPage() {
                         <td className={`py-3 pr-4 text-right font-medium ${tx.quantityChange > 0 ? 'text-green-600' : 'text-red-600'}`}>
                           {tx.quantityChange > 0 ? '+' : ''}{formatNumber(tx.quantityChange)}
                         </td>
-                        <td className="py-3 pr-4 text-right text-gray-500">{formatNumber(tx.quantityBefore)}</td>
+                        <td className="py-3 pr-4 text-right text-muted-foreground">{formatNumber(tx.quantityBefore)}</td>
                         <td className="py-3 pr-4 text-right font-medium">{formatNumber(tx.quantityAfter)}</td>
-                        <td className="py-3 pr-4 text-right text-gray-500">{formatCurrency(tx.unitCost)}</td>
-                        <td className="py-3 text-gray-500 text-xs">{tx.note ?? '—'}</td>
+                        <td className="py-3 pr-4 text-right text-muted-foreground">{formatCurrency(tx.unitCost)}</td>
+                        <td className="py-3 text-muted-foreground text-xs">{tx.note ?? '—'}</td>
                       </tr>
                     );
                   })}
