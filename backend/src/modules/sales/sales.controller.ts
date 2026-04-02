@@ -5,11 +5,13 @@ import {
   Param,
   Body,
   Query,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
 import { SalesService } from './sales.service';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { SaleQueryDto } from './dto/sale-query.dto';
+import { PartialReturnDto } from './dto/partial-return.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
@@ -31,7 +33,7 @@ export class SalesController {
 
   @Get(':id')
   @Roles(UserRole.OWNER, UserRole.CASHIER, UserRole.ACCOUNTANT)
-  findById(@Param('id') id: string) {
+  findById(@Param('id', ParseUUIDPipe) id: string) {
     return this.salesService.findById(id);
   }
 
@@ -43,7 +45,17 @@ export class SalesController {
 
   @Post(':id/return')
   @Roles(UserRole.OWNER)
-  returnSale(@Param('id') id: string, @CurrentUser() user: { id: string }) {
+  returnSale(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: { id: string }) {
     return this.salesService.returnSale(id, user.id);
+  }
+
+  @Post(':id/partial-return')
+  @Roles(UserRole.OWNER, UserRole.CASHIER)
+  partialReturn(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PartialReturnDto,
+    @CurrentUser() user: { id: string },
+  ) {
+    return this.salesService.partialReturn(id, dto, user.id);
   }
 }

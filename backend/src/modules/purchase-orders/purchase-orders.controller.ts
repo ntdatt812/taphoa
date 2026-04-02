@@ -6,6 +6,7 @@ import {
   Param,
   Body,
   Query,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
 import { PurchaseOrdersService } from './purchase-orders.service';
@@ -27,7 +28,7 @@ export class PurchaseOrdersController {
 
   @Get(':id')
   @Roles(UserRole.OWNER, UserRole.STOCK_KEEPER, UserRole.ACCOUNTANT)
-  findById(@Param('id') id: string) {
+  findById(@Param('id', ParseUUIDPipe) id: string) {
     return this.purchaseOrdersService.findById(id);
   }
 
@@ -42,25 +43,25 @@ export class PurchaseOrdersController {
 
   @Patch(':id')
   @Roles(UserRole.OWNER, UserRole.STOCK_KEEPER)
-  update(@Param('id') id: string, @Body() dto: UpdatePurchaseOrderDto) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePurchaseOrderDto) {
     return this.purchaseOrdersService.update(id, dto);
   }
 
   @Post(':id/confirm')
   @Roles(UserRole.OWNER, UserRole.STOCK_KEEPER)
-  confirm(@Param('id') id: string) {
+  confirm(@Param('id', ParseUUIDPipe) id: string) {
     return this.purchaseOrdersService.confirm(id);
   }
 
   @Post(':id/receive')
   @Roles(UserRole.OWNER, UserRole.STOCK_KEEPER)
-  receive(@Param('id') id: string, @CurrentUser('id') userId: string) {
+  receive(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('id') userId: string) {
     return this.purchaseOrdersService.receive(id, userId);
   }
 
   @Post(':id/cancel')
   @Roles(UserRole.OWNER)
-  cancel(@Param('id') id: string) {
+  cancel(@Param('id', ParseUUIDPipe) id: string) {
     return this.purchaseOrdersService.cancel(id);
   }
 }

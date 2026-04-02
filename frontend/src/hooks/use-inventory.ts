@@ -26,10 +26,11 @@ export function useInventoryTransactions(
   });
 }
 
-export function useLowStock(params?: PaginationParams) {
+export function useLowStock(params?: PaginationParams, options?: { refetchInterval?: number }) {
   return useQuery({
     queryKey: ['inventory', 'low-stock', params],
     queryFn: () => inventoryService.getLowStock(params),
+    refetchInterval: options?.refetchInterval,
   });
 }
 

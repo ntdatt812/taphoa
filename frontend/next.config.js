@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
-  images: { domains: ['localhost'] },
+  images: {
+    remotePatterns: [
+      { protocol: 'http', hostname: 'localhost' },
+    ],
+  },
 };
 module.exports = nextConfig;

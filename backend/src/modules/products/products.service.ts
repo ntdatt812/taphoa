@@ -4,6 +4,7 @@ import {
   BadRequestException,
   ConflictException,
 } from '@nestjs/common';
+import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -247,7 +248,7 @@ export class ProductsService {
     });
   }
 
-  async updateUnit(productId: string, unitId: string, dto: UpdateProductUnitDto) {
+  async updateUnit(productId: string, unitId: string, dto: UpdateProductUnitDto, userId: string) {
     const unit = await this.prisma.productUnit.findFirst({
       where: { id: unitId, productId },
     });
@@ -262,6 +263,21 @@ export class ProductsService {
       });
       if (existing) {
         throw new ConflictException(`Đơn vị "${dto.unitName}" đã tồn tại cho sản phẩm này`);
+      }
+    }
+
+    // Check if salePrice changed - log price history
+    if (dto.salePrice !== undefined) {
+      const currentUnit = await this.prisma.productUnit.findUnique({ where: { id: unitId } });
+      if (currentUnit && !new Decimal(currentUnit.salePrice).equals(new Decimal(dto.salePrice))) {
+        await this.prisma.priceHistory.create({
+          data: {
+            productUnitId: unitId,
+            oldPrice: currentUnit.salePrice,
+            newPrice: dto.salePrice,
+            changedBy: userId,
+          },
+        });
       }
     }
 
@@ -305,6 +321,127 @@ export class ProductsService {
       where: { id },
       data: { isActive: false },
       include: productInclude,
+    });
+  }
+
+  async importFromExcel(
+    data: Array<{
+      sku: string;
+      name: string;
+      barcode?: string;
+      categoryName?: string;
+      baseUnit: string;
+      units: Array<{
+        unitName: string;
+        conversionRate: number;
+        salePrice: number;
+        barcode?: string;
+      }>;
+      initialStock?: number;
+      costPrice?: number;
+    }>,
+    userId: string,
+  ) {
+    const results = { created: 0, updated: 0, errors: [] as string[] };
+
+    for (const item of data) {
+      try {
+        let categoryId: string | undefined;
+        if (item.categoryName) {
+          const cat = await this.prisma.category.findFirst({
+            where: { name: { equals: item.categoryName, mode: 'insensitive' } },
+          });
+          if (cat) categoryId = cat.id;
+        }
+
+        const existing = await this.prisma.product.findUnique({
+          where: { sku: item.sku },
+          include: { units: true },
+        });
+
+        if (existing) {
+          // Update name and unit prices
+          await this.prisma.product.update({
+            where: { id: existing.id },
+            data: {
+              name: item.name,
+              barcode: item.barcode ?? existing.barcode,
+              categoryId: categoryId ?? existing.categoryId,
+            },
+          });
+          for (const u of item.units) {
+            const existingUnit = existing.units.find(
+              (eu) => eu.unitName === u.unitName,
+            );
+            if (existingUnit) {
+              await this.prisma.productUnit.update({
+                where: { id: existingUnit.id },
+                data: { salePrice: u.salePrice, barcode: u.barcode },
+              });
+            }
+          }
+          results.updated++;
+        } else {
+          const baseUnit =
+            item.units.find((u) => u.conversionRate === 1) ?? item.units[0];
+          const slug = generateSlug(item.name);
+
+          const slugExists = await this.prisma.product.findUnique({
+            where: { slug },
+          });
+          const finalSlug = slugExists ? `${slug}-${Date.now()}` : slug;
+
+          await this.prisma.$transaction(async (tx) => {
+            const created = await tx.product.create({
+              data: {
+                sku: item.sku,
+                barcode: item.barcode,
+                name: item.name,
+                slug: finalSlug,
+                categoryId,
+                baseUnit: item.baseUnit || baseUnit.unitName,
+                minStock: 0,
+                units: {
+                  create: item.units.map((u, index) => ({
+                    unitName: u.unitName,
+                    conversionRate: u.conversionRate,
+                    barcode: u.barcode,
+                    salePrice: u.salePrice,
+                    isDefault: u.conversionRate === 1,
+                    isActive: true,
+                    sortOrder: index,
+                  })),
+                },
+              },
+            });
+
+            await tx.inventory.create({
+              data: {
+                productId: created.id,
+                quantity: item.initialStock ?? 0,
+                costPrice: item.costPrice ?? 0,
+                totalCostValue: (item.initialStock ?? 0) * (item.costPrice ?? 0),
+              },
+            });
+          });
+          results.created++;
+        }
+      } catch (e) {
+        results.errors.push(`SKU ${item.sku}: ${(e as Error).message}`);
+      }
+    }
+
+    return results;
+  }
+
+  async getPriceHistory(productId: string, unitId: string) {
+    return this.prisma.priceHistory.findMany({
+      where: { productUnitId: unitId, productUnit: { productId } },
+      orderBy: { changedAt: 'desc' },
+      take: 50,
+      include: {
+        user: { select: { id: true, fullName: true } },
+      },
     });
   }
 }

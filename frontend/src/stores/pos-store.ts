@@ -16,6 +16,7 @@ interface PosStore {
   cart: CartItem[];
   customerId: string | null;
   customerName: string;
+  customerGroupId: string | null;
   discountAmount: number;
   paymentMethod: 'CASH' | 'TRANSFER' | 'MIXED';
   paidAmount: number;
@@ -25,7 +26,8 @@ interface PosStore {
   updateQuantity: (index: number, qty: number) => void;
   updateDiscount: (index: number, discount: number) => void;
   updateUnitPrice: (index: number, price: number) => void;
-  setCustomer: (id: string | null, name: string) => void;
+  setUnitPrice: (index: number, price: number) => void;
+  setCustomer: (id: string | null, name: string, customerGroupId?: string | null) => void;
   setDiscountAmount: (amount: number) => void;
   setPaymentMethod: (method: 'CASH' | 'TRANSFER' | 'MIXED') => void;
   setPaidAmount: (amount: number) => void;
@@ -41,6 +43,7 @@ export const usePosStore = create<PosStore>((set, get) => ({
   cart: [],
   customerId: null,
   customerName: '',
+  customerGroupId: null,
   discountAmount: 0,
   paymentMethod: 'CASH',
   paidAmount: 0,
@@ -97,7 +100,16 @@ export const usePosStore = create<PosStore>((set, get) => ({
     });
   },
 
-  setCustomer: (id, name) => set({ customerId: id, customerName: name }),
+  setUnitPrice: (index, price) => {
+    set((state) => {
+      const updatedCart = [...state.cart];
+      updatedCart[index] = { ...updatedCart[index], unitPrice: price };
+      return { cart: updatedCart };
+    });
+  },
+
+  setCustomer: (id, name, customerGroupId = null) =>
+    set({ customerId: id, customerName: name, customerGroupId }),
 
   setDiscountAmount: (amount) => set({ discountAmount: amount }),
 
@@ -110,6 +122,7 @@ export const usePosStore = create<PosStore>((set, get) => ({
       cart: [],
       customerId: null,
       customerName: '',
+      customerGroupId: null,
       discountAmount: 0,
       paymentMethod: 'CASH',
       paidAmount: 0,

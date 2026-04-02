@@ -300,16 +300,32 @@ export class PurchaseOrdersService {
   }
 
   async receive(id: string, userId: string) {
-    const po = await this.findById(id);
-
-    if (po.status !== PurchaseOrderStatus.CONFIRMED) {
-      throw new BadRequestException(
-        'Chỉ có thể nhận hàng khi đơn nhập ở trạng thái CONFIRMED',
-      );
-    }
-
     return this.prisma.$transaction(
       async (tx) => {
+        const po = await tx.purchaseOrder.findUnique({
+          where: { id },
+          include: {
+            supplier: true,
+            creator: { select: { id: true, fullName: true } },
+            items: {
+              include: {
+                product: { select: { id: true, name: true, sku: true, baseUnit: true } },
+                productUnit: { select: { id: true, unitName: true, conversionRate: true } },
+              },
+            },
+          },
+        });
+
+        if (!po) {
+          throw new NotFoundException(`Đơn nhập hàng với id ${id} không tồn tại`);
+        }
+
+        if (po.status !== PurchaseOrderStatus.CONFIRMED) {
+          throw new BadRequestException(
+            'Chỉ có thể nhận hàng khi đơn nhập ở trạng thái CONFIRMED',
+          );
+        }
+
         // Increase stock for each item
         for (const item of po.items) {
           await this.inventoryService.increaseStock(tx, {

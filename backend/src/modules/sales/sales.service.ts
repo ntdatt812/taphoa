@@ -15,6 +15,7 @@ import { InventoryService } from '../inventory/inventory.service';
 import { CodeGeneratorService } from '../../common/utils/code-generator';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { SaleQueryDto } from './dto/sale-query.dto';
+import { PartialReturnDto } from './dto/partial-return.dto';
 
 type PrismaTransactionClient = Omit<
   PrismaClient,
@@ -406,6 +407,128 @@ export class SalesService {
         });
 
         return this.findSaleWithItems(tx, id);
+      },
+      { isolationLevel: 'Serializable' },
+    );
+  }
+
+  async partialReturn(saleId: string, dto: PartialReturnDto, userId: string) {
+    return this.prisma.$transaction(
+      async (tx: PrismaTransactionClient) => {
+        const sale = await tx.sale.findUnique({
+          where: { id: saleId },
+          include: { items: true },
+        });
+
+        if (!sale) {
+          throw new NotFoundException(`Không tìm thấy hóa đơn với id ${saleId}`);
+        }
+
+        if (sale.status !== SaleStatus.COMPLETED) {
+          throw new BadRequestException(
+            `Hóa đơn không ở trạng thái COMPLETED, không thể trả hàng`,
+          );
+        }
+
+        let totalRefundAmount = new Decimal(0);
+        let totalReturnCost = new Decimal(0);
+
+        for (const returnItem of dto.items) {
+          const saleItem = sale.items.find((i) => i.id === returnItem.saleItemId);
+
+          if (!saleItem) {
+            throw new NotFoundException(
+              `Không tìm thấy mặt hàng ${returnItem.saleItemId} trong hoá đơn`,
+            );
+          }
+
+          const originalQty = new Decimal(saleItem.quantity);
+          const returnQty = new Decimal(returnItem.returnQuantity);
+
+          if (returnQty.greaterThan(originalQty)) {
+            throw new BadRequestException(
+              `Số lượng trả (${returnQty}) vượt quá số lượng mua (${originalQty})`,
+            );
+          }
+
+          const conversionRate = new Decimal(saleItem.conversionRate);
+          const baseReturnQty = returnQty.mul(conversionRate);
+          const costPriceSnapshot = new Decimal(saleItem.costPriceSnapshot);
+
+          await this.inventoryService.increaseStock(tx, {
+            productId: saleItem.productId,
+            quantity: baseReturnQty,
+            unitCost: costPriceSnapshot,
+            transactionType: 'SALE_RETURN',
+            referenceType: 'Sale',
+            referenceId: sale.id,
+            createdBy: userId,
+          });
+
+          // Refund = proportion of item totalAmount
+          const itemTotalAmount = new Decimal(saleItem.totalAmount);
+          const refundAmount = returnQty.div(originalQty).mul(itemTotalAmount);
+          const returnCost = baseReturnQty.mul(costPriceSnapshot);
+
+          totalRefundAmount = totalRefundAmount.add(refundAmount);
+          totalReturnCost = totalReturnCost.add(returnCost);
+        }
+
+        // Reduce debt proportionally if any
+        const saleDebt = new Decimal(sale.debtAmount);
+        const saleTotalAmount = new Decimal(sale.totalAmount);
+        if (saleDebt.greaterThan(0) && sale.customerId && saleTotalAmount.greaterThan(0)) {
+          const debtReduction = totalRefundAmount.div(saleTotalAmount).mul(saleDebt);
+
+          if (debtReduction.greaterThan(0)) {
+            const customer = await tx.customer.findUnique({
+              where: { id: sale.customerId },
+            });
+
+            if (customer) {
+              const balanceBefore = new Decimal(customer.currentDebt);
+              const actualReduction = debtReduction.greaterThan(balanceBefore)
+                ? balanceBefore
+                : debtReduction;
+              const balanceAfter = balanceBefore.sub(actualReduction);
+
+              await tx.debtTransaction.create({
+                data: {
+                  partyType: PartyType.CUSTOMER,
+                  partyId: sale.customerId,
+                  transactionType: DebtTransactionType.ADJUSTMENT,
+                  referenceType: 'Sale',
+                  referenceId: sale.id,
+                  amount: actualReduction.neg(),
+                  balanceBefore,
+                  balanceAfter,
+                  createdBy: userId,
+                },
+              });
+
+              await tx.customer.update({
+                where: { id: sale.customerId },
+                data: { currentDebt: balanceAfter },
+              });
+            }
+          }
+        }
+
+        // Update sale profit/cost to reflect the return
+        const newTotalAmount = saleTotalAmount.sub(totalRefundAmount);
+        const newTotalCost = new Decimal(sale.totalCost).sub(totalReturnCost);
+        const newProfit = newTotalAmount.sub(newTotalCost);
+
+        await tx.sale.update({
+          where: { id: saleId },
+          data: {
+            totalAmount: newTotalAmount,
+            totalCost: newTotalCost,
+            profit: newProfit,
+          },
+        });
+
+        return this.findSaleWithItems(tx, saleId);
       },
       { isolationLevel: 'Serializable' },
     );

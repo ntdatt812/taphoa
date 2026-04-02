@@ -2,13 +2,17 @@ import {
   Injectable,
   BadRequestException,
   NotFoundException,
+  UnauthorizedException,
+  Logger,
 } from '@nestjs/common';
 import {
   PrismaClient,
   PartyType,
   PaymentType,
+  PaymentPartyMethod,
   DebtTransactionType,
 } from '@prisma/client';
+import { NormalizedBankTransaction } from './dto/bank-webhook.dto';
 import { Decimal } from '@prisma/client/runtime/library';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CodeGeneratorService } from '../../common/utils/code-generator';
@@ -22,6 +26,8 @@ type PrismaTransactionClient = Omit<
 
 @Injectable()
 export class PaymentsService {
+  private readonly logger = new Logger(PaymentsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly codeGenerator: CodeGeneratorService,
@@ -128,7 +134,7 @@ export class PaymentsService {
           referenceType: dto.referenceType ?? null,
           referenceId: dto.referenceId ?? null,
           note: dto.note,
-          paymentDate: new Date(dto.paymentDate),
+          paymentDate: dto.paymentDate ? new Date(dto.paymentDate) : new Date(),
           createdBy: userId,
         },
       });
@@ -200,5 +206,129 @@ export class PaymentsService {
 
       return payment;
     });
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // BANK WEBHOOK — tự động nhận thanh toán chuyển khoản
+  // Hỗ trợ: SePay (transferType/transferAmount) + Casso (data[].amount)
+  // ─────────────────────────────────────────────────────────────────────────
+  async processWebhook(
+    payload: Record<string, any>,
+    authToken: string | undefined,
+  ): Promise<{ success: boolean; matched: boolean; message: string }> {
+    // 1. Xác thực secret token
+    const secret = process.env.BANK_WEBHOOK_SECRET;
+    if (secret && secret !== 'change_me_in_production') {
+      const token = (authToken ?? '').replace(/^apikey\s+/i, '').trim();
+      if (token !== secret) {
+        throw new UnauthorizedException('Invalid webhook token');
+      }
+    }
+
+    // 2. Normalize payload → NormalizedBankTransaction
+    let tx: NormalizedBankTransaction | null = null;
+
+    if (payload.transferType !== undefined) {
+      // SePay format
+      tx = {
+        content: String(payload.content ?? '').toUpperCase(),
+        amount: Number(payload.transferAmount ?? 0),
+        reference: String(payload.referenceCode ?? payload.id ?? ''),
+        isIncoming: payload.transferType === 'in',
+      };
+    } else if (Array.isArray(payload.data) && payload.data.length > 0) {
+      // Casso format
+      const row = payload.data[0];
+      const amt = Number(row.amount ?? 0);
+      tx = {
+        content: String(row.description ?? '').toUpperCase(),
+        amount: Math.abs(amt),
+        reference: String(row.tid ?? row.id ?? ''),
+        isIncoming: amt > 0,
+      };
+    }
+
+    if (!tx) {
+      this.logger.warn('Webhook: unknown payload format');
+      return { success: false, matched: false, message: 'Unknown format' };
+    }
+
+    if (!tx.isIncoming || tx.amount <= 0) {
+      return { success: true, matched: false, message: 'Skipped outgoing' };
+    }
+
+    this.logger.log(`Webhook: ${tx.amount.toLocaleString()}đ — "${tx.content}"`);
+
+    // 3. Tìm system user (owner) để làm creator
+    const owner = await this.prisma.user.findFirst({
+      where: { role: 'OWNER' },
+      select: { id: true },
+    });
+    if (!owner) {
+      return { success: false, matched: false, message: 'No owner user found' };
+    }
+
+    // 4. Match theo mã đơn hàng: HD-YYYYMMDD-NNN
+    const saleMatch = tx.content.match(/HD-\d{8}-\d{3}/);
+    if (saleMatch) {
+      const sale = await this.prisma.sale.findFirst({
+        where: { code: saleMatch[0] },
+      });
+      if (sale && new Decimal(sale.debtAmount).gt(0) && sale.customerId) {
+        const payAmt = new Decimal(tx.amount).gte(sale.debtAmount)
+          ? new Decimal(sale.debtAmount)
+          : new Decimal(tx.amount);
+
+        await this.create(
+          {
+            partyType: PartyType.CUSTOMER,
+            partyId: sale.customerId,
+            paymentType: PaymentType.PAYMENT_IN,
+            amount: Number(payAmt),
+            paymentMethod: PaymentPartyMethod.TRANSFER,
+            referenceType: 'Sale',
+            referenceId: sale.id,
+            note: `Tự động từ webhook – ${tx.reference}`,
+            paymentDate: new Date().toISOString().split('T')[0],
+          },
+          owner.id,
+        );
+
+        this.logger.log(`Webhook matched sale ${saleMatch[0]}`);
+        return { success: true, matched: true, message: `Matched sale ${saleMatch[0]}` };
+      }
+    }
+
+    // 5. Match theo mã khách hàng: KH001
+    const custMatch = tx.content.match(/\bKH\d{3,}\b/);
+    if (custMatch) {
+      const customer = await this.prisma.customer.findFirst({
+        where: { code: custMatch[0] },
+      });
+      if (customer && new Decimal(customer.currentDebt).gt(0)) {
+        const payAmt = new Decimal(tx.amount).gte(customer.currentDebt)
+          ? new Decimal(customer.currentDebt)
+          : new Decimal(tx.amount);
+
+        await this.create(
+          {
+            partyType: PartyType.CUSTOMER,
+            partyId: customer.id,
+            paymentType: PaymentType.PAYMENT_IN,
+            amount: Number(payAmt),
+            paymentMethod: PaymentPartyMethod.TRANSFER,
+            note: `Tự động từ webhook – ${tx.reference}`,
+            paymentDate: new Date().toISOString().split('T')[0],
+          },
+          owner.id,
+        );
+
+        this.logger.log(`Webhook matched customer ${custMatch[0]}`);
+        return { success: true, matched: true, message: `Matched customer ${custMatch[0]}` };
+      }
+    }
+
+    this.logger.warn(`Webhook unmatched: "${tx.content}"`);
+    return { success: true, matched: false, message: 'No matching sale/customer' };
   }
 }

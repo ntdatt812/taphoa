@@ -9,6 +9,26 @@ import {
 } from '@/services/products.service';
 import { PaginationParams } from '@/types';
 
+export function useImportProducts() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => productsService.importExcel(file),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['products'] }),
+  });
+}
+
+export function useUploadProductImage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, file }: { productId: string; file: File }) =>
+      productsService.uploadImage(productId, file),
+    onSuccess: (_, { productId }) => {
+      qc.invalidateQueries({ queryKey: ['products', productId] });
+      qc.invalidateQueries({ queryKey: ['products'] });
+    },
+  });
+}
+
 export function useProducts(params?: ProductsParams) {
   return useQuery({
     queryKey: ['products', params],

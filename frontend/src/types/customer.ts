@@ -7,6 +7,7 @@ export interface Customer {
   address?: string;
   debtLimit: number;
   currentDebt: number;
+  discountPercent: number;
   note?: string;
   isActive: boolean;
   createdAt: string;

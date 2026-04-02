@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { debtsService, DebtsParams } from '@/services/debts.service';
 
-export function useDebtSummary() {
+export function useDebtSummary(_params?: undefined, options?: { refetchInterval?: number }) {
   return useQuery({
     queryKey: ['debts', 'summary'],
     queryFn: () => debtsService.getSummary(),
+    refetchInterval: options?.refetchInterval,
   });
 }
 

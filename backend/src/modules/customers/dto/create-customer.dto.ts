@@ -3,6 +3,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Max,
   Min,
 } from 'class-validator';
 
@@ -26,6 +27,12 @@ export class CreateCustomerDto {
   @IsNumber()
   @Min(0)
   debtLimit?: number = 0;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  discountPercent?: number = 0;
 
   @IsOptional()
   @IsString()

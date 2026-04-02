@@ -34,8 +34,9 @@ export class CreatePaymentDto {
   @IsUUID()
   referenceId?: string;
 
+  @IsOptional()
   @IsDateString()
-  paymentDate: string;
+  paymentDate?: string;
 
   @IsOptional()
   @IsString()

@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { reportsService, ReportDateParams } from '@/services/reports.service';
 
-export function useRevenue(params?: ReportDateParams) {
+export function useRevenue(params?: ReportDateParams, options?: { refetchInterval?: number }) {
   return useQuery({
     queryKey: ['reports', 'revenue', params],
     queryFn: () => reportsService.getRevenue(params),
+    refetchInterval: options?.refetchInterval,
   });
 }
 
@@ -15,10 +16,11 @@ export function useProfit(params?: ReportDateParams) {
   });
 }
 
-export function useTopProducts(params?: ReportDateParams & { limit?: number }) {
+export function useTopProducts(params?: ReportDateParams & { limit?: number }, options?: { refetchInterval?: number }) {
   return useQuery({
     queryKey: ['reports', 'top-products', params],
     queryFn: () => reportsService.getTopProducts(params),
+    refetchInterval: options?.refetchInterval,
   });
 }
 
@@ -47,5 +49,12 @@ export function useDailySummary(params?: { fromDate?: string; toDate?: string })
   return useQuery({
     queryKey: ['reports', 'daily-summary', params],
     queryFn: () => reportsService.getDailySummary(params),
+  });
+}
+
+export function useEmployeePerformance(params?: { dateFrom?: string; dateTo?: string }) {
+  return useQuery({
+    queryKey: ['reports', 'employee-performance', params],
+    queryFn: () => reportsService.getEmployeePerformance(params),
   });
 }

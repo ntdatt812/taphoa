@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f1f5f9; padding: 24px; color: #0f172a; }
+  h2 { font-family: Inter, sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 6px; color: #0f172a; }
+  .subtitle { font-family: Inter, sans-serif; font-size: 13px; color: #64748b; margin-bottom: 20px; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .card:hover { border-color: #93c5fd; box-shadow: 0 4px 16px rgba(37,99,235,.1); }
+  .card.selected { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+  .card-image { padding: 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+  .card-body { padding: 14px 16px; }
+  .card-body h3 { font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+  .card-body p { font-family: Inter, sans-serif; font-size: 11px; color: #64748b; line-height: 1.5; }
+
+  .font-demo { display: flex; flex-direction: column; gap: 6px; }
+  .demo-title { font-size: 18px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+  .demo-sub { font-size: 13px; font-weight: 500; color: #475569; }
+  .demo-body { font-size: 12px; font-weight: 400; color: #64748b; line-height: 1.5; }
+  .demo-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 2px;
+  }
+  .demo-ui {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .demo-btn {
+    font-size: 11px;
+    font-weight: 600;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: default;
+  }
+  .demo-btn-out {
+    font-size: 11px;
+    font-weight: 500;
+    background: #fff;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: default;
+  }
+  .demo-num {
+    font-size: 15px;
+    font-weight: 800;
+    color: #2563eb;
+    margin-left: auto;
+  }
+  .selected-indicator {
+    display: none;
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #fff;
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    z-index: 100;
+  }
+  .selected-indicator.visible { display: block; }
+</style>
+</head>
+<body>
+<h2>Chọn font phù hợp tiếng Việt</h2>
+<p class="subtitle">Tất cả 4 font đều hỗ trợ đầy đủ dấu tiếng Việt. Click để chọn.</p>
+
+<div class="cards">
+  <!-- Be Vietnam Pro -->
+  <div class="card" data-choice="be-vietnam-pro" onclick="selectFont(this, 'Be Vietnam Pro')">
+    <div class="card-image" style="font-family:'Be Vietnam Pro',sans-serif;">
+      <div class="font-demo">
+        <div class="demo-title">Quản lý cửa hàng tạp hoá</div>
+        <div class="demo-sub">Báo cáo doanh thu — Thứ tư, 25/03/2026</div>
+        <div class="demo-body">Đơn hàng hôm nay: 38 đơn · Tổng: 3.250.000₫<br>Khách nợ chưa thanh toán: Nguyễn Văn Ân</div>
+        <div><span class="demo-badge">Đã thanh toán</span></div>
+        <div class="demo-ui">
+          <button class="demo-btn" style="font-family:'Be Vietnam Pro',sans-serif;">Tạo đơn hàng</button>
+          <button class="demo-btn-out" style="font-family:'Be Vietnam Pro',sans-serif;">Xem báo cáo</button>
+          <span class="demo-num" style="font-family:'Be Vietnam Pro',sans-serif;">3.250.000₫</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Be Vietnam Pro ⭐ Khuyến nghị</h3>
+      <p>Thiết kế riêng cho tiếng Việt — dấu hoàn toàn tự nhiên, không bị lệch. Hiện đại, chuyên nghiệp. Dùng cho app VN là chuẩn nhất.</p>
+    </div>
+  </div>
+
+  <!-- Plus Jakarta Sans -->
+  <div class="card" data-choice="plus-jakarta-sans" onclick="selectFont(this, 'Plus Jakarta Sans')">
+    <div class="card-image" style="font-family:'Plus Jakarta Sans',sans-serif;">
+      <div class="font-demo">
+        <div class="demo-title">Quản lý cửa hàng tạp hoá</div>
+        <div class="demo-sub">Báo cáo doanh thu — Thứ tư, 25/03/2026</div>
+        <div class="demo-body">Đơn hàng hôm nay: 38 đơn · Tổng: 3.250.000₫<br>Khách nợ chưa thanh toán: Nguyễn Văn Ân</div>
+        <div><span class="demo-badge">Đã thanh toán</span></div>
+        <div class="demo-ui">
+          <button class="demo-btn" style="font-family:'Plus Jakarta Sans',sans-serif;">Tạo đơn hàng</button>
+          <button class="demo-btn-out" style="font-family:'Plus Jakarta Sans',sans-serif;">Xem báo cáo</button>
+          <span class="demo-num" style="font-family:'Plus Jakarta Sans',sans-serif;">3.250.000₫</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Plus Jakarta Sans</h3>
+      <p>Hiện đại, trẻ trung, dấu tiếng Việt rõ ràng. Nhìn hơi tròn hơn Be Vietnam Pro. Phù hợp app thương mại điện tử.</p>
+    </div>
+  </div>
+
+  <!-- Inter -->
+  <div class="card" data-choice="inter" onclick="selectFont(this, 'Inter')">
+    <div class="card-image" style="font-family:'Inter',sans-serif;">
+      <div class="font-demo">
+        <div class="demo-title">Quản lý cửa hàng tạp hoá</div>
+        <div class="demo-sub">Báo cáo doanh thu — Thứ tư, 25/03/2026</div>
+        <div class="demo-body">Đơn hàng hôm nay: 38 đơn · Tổng: 3.250.000₫<br>Khách nợ chưa thanh toán: Nguyễn Văn Ân</div>
+        <div><span class="demo-badge">Đã thanh toán</span></div>
+        <div class="demo-ui">
+          <button class="demo-btn" style="font-family:'Inter',sans-serif;">Tạo đơn hàng</button>
+          <button class="demo-btn-out" style="font-family:'Inter',sans-serif;">Xem báo cáo</button>
+          <span class="demo-num" style="font-family:'Inter',sans-serif;">3.250.000₫</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Inter (đang dùng)</h3>
+      <p>Đang dùng hiện tại. Hỗ trợ tiếng Việt ổn, không có vấn đề lớn. Nhưng không được tối ưu hoá đặc biệt cho dấu Việt.</p>
+    </div>
+  </div>
+
+  <!-- Nunito -->
+  <div class="card" data-choice="nunito" onclick="selectFont(this, 'Nunito')">
+    <div class="card-image" style="font-family:'Nunito',sans-serif;">
+      <div class="font-demo">
+        <div class="demo-title">Quản lý cửa hàng tạp hoá</div>
+        <div class="demo-sub">Báo cáo doanh thu — Thứ tư, 25/03/2026</div>
+        <div class="demo-body">Đơn hàng hôm nay: 38 đơn · Tổng: 3.250.000₫<br>Khách nợ chưa thanh toán: Nguyễn Văn Ân</div>
+        <div><span class="demo-badge">Đã thanh toán</span></div>
+        <div class="demo-ui">
+          <button class="demo-btn" style="font-family:'Nunito',sans-serif;">Tạo đơn hàng</button>
+          <button class="demo-btn-out" style="font-family:'Nunito',sans-serif;">Xem báo cáo</button>
+          <span class="demo-num" style="font-family:'Nunito',sans-serif;">3.250.000₫</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Nunito</h3>
+      <p>Tròn, mềm mại, thân thiện. Dấu tiếng Việt OK. Nhìn hơi casual — phù hợp app consumer hơn là phần mềm quản lý.</p>
+    </div>
+  </div>
+</div>
+
+<div class="selected-indicator" id="indicator">Đã chọn: —</div>
+
+<script>
+function selectFont(el, name) {
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const ind = document.getElementById('indicator');
+  ind.textContent = 'Đã chọn: ' + name;
+  ind.classList.add('visible');
+  // emit event for superpowers
+  if (window.__superpowers_select) window.__superpowers_select(el.dataset.choice, name);
+}
+</script>
+</body>
+</html>

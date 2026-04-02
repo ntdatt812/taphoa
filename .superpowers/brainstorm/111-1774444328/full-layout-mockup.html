@@ -1,0 +1,308 @@
+<h2>Proposed Design — Clean Professional</h2>
+<p class="subtitle">Toàn bộ layout mới: Design tokens → Sidebar → Header → Pages. Click vào từng phần để xem chi tiết.</p>
+
+<div class="mockup" style="max-width:900px;margin:0 auto;">
+  <div class="mockup-header">Preview: Dashboard với sidebar mới (trạng thái mở rộng)</div>
+  <div class="mockup-body" style="padding:0;overflow:hidden;border-radius:0 0 8px 8px;">
+    <div style="display:flex;height:520px;background:#f1f5f9;font-family:Inter,sans-serif;">
+
+      <!-- SIDEBAR EXPANDED -->
+      <div style="width:220px;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;flex-shrink:0;box-shadow:1px 0 0 #e2e8f0;">
+        <!-- Logo -->
+        <div style="padding:16px 14px 12px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:32px;height:32px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+              <div style="width:14px;height:10px;border:2px solid #fff;border-radius:2px;"></div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:700;color:#0f172a;line-height:1.2;">POSTapHoa</div>
+              <div style="font-size:9px;color:#94a3b8;line-height:1;">v2.0</div>
+            </div>
+          </div>
+          <!-- collapse button -->
+          <div style="width:20px;height:20px;border:1px solid #e2e8f0;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <div style="width:8px;height:6px;display:flex;flex-direction:column;gap:2px;">
+              <div style="height:1px;background:#94a3b8;"></div>
+              <div style="height:1px;background:#94a3b8;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nav groups -->
+        <div style="flex:1;overflow-y:auto;padding:10px 8px;">
+          <!-- Group 1 -->
+          <div style="font-size:9px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;padding:6px 6px 4px;">Bán hàng</div>
+          <div style="background:#eff6ff;border:1px solid #dbeafe;border-radius:7px;padding:7px 10px;display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+            <div style="width:16px;height:16px;background:#2563eb;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <div style="width:7px;height:6px;border:1.5px solid #fff;border-radius:1px;"></div>
+            </div>
+            <span style="font-size:11px;font-weight:600;color:#1d4ed8;">POS Bán hàng</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;margin-bottom:1px;">
+            <div style="width:16px;height:16px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:11px;color:#64748b;">Đơn hàng</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;margin-bottom:1px;">
+            <div style="width:16px;height:16px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:11px;color:#64748b;">Thanh toán</span>
+          </div>
+
+          <!-- Group 2 -->
+          <div style="font-size:9px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;padding:10px 6px 4px;">Kho & Sản phẩm</div>
+          <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;margin-bottom:1px;">
+            <div style="width:16px;height:16px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:11px;color:#64748b;">Sản phẩm</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;margin-bottom:1px;">
+            <div style="width:16px;height:16px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:11px;color:#64748b;">Nhập hàng</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;">
+            <div style="width:16px;height:16px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:11px;color:#64748b;">Tồn kho</span>
+          </div>
+
+          <!-- Group 3 -->
+          <div style="font-size:9px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;padding:10px 6px 4px;">Khách & Nhà CC</div>
+          <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;margin-bottom:1px;">
+            <div style="width:16px;height:16px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:11px;color:#64748b;">Khách hàng</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;">
+            <div style="width:16px;height:16px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:11px;color:#64748b;">Công nợ</span>
+          </div>
+
+          <!-- Group 4 -->
+          <div style="font-size:9px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;padding:10px 6px 4px;">Báo cáo & Hệ thống</div>
+          <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;margin-bottom:1px;">
+            <div style="width:16px;height:16px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:11px;color:#64748b;">Báo cáo</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;align-items:center;gap:8px;border-radius:6px;">
+            <div style="width:16px;height:16px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>
+            <span style="font-size:11px;color:#64748b;">Cài đặt</span>
+          </div>
+        </div>
+
+        <!-- User info bottom -->
+        <div style="padding:10px 12px;border-top:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;">
+          <div style="width:28px;height:28px;background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span style="font-size:10px;font-weight:700;color:#fff;">A</span>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:10px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Admin</div>
+            <div style="font-size:9px;color:#94a3b8;">Chủ cửa hàng</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN AREA -->
+      <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+        <!-- HEADER -->
+        <div style="height:52px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;">
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:700;color:#0f172a;">Tổng quan</div>
+            <div style="font-size:10px;color:#94a3b8;">Thứ tư, 25 tháng 3 năm 2026</div>
+          </div>
+          <div style="width:180px;height:28px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;display:flex;align-items:center;padding:0 10px;gap:6px;">
+            <div style="width:12px;height:12px;border:1.5px solid #94a3b8;border-radius:50%;"></div>
+            <div style="font-size:10px;color:#94a3b8;">Tìm kiếm...</div>
+          </div>
+          <div style="width:28px;height:28px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:12px;height:2px;background:#64748b;border-radius:1px;box-shadow:0 3px 0 #64748b, 0 6px 0 #64748b;"></div>
+          </div>
+          <div style="width:28px;height:28px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+            <span style="font-size:10px;font-weight:700;color:#4f46e5;">A</span>
+          </div>
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <div style="flex:1;overflow-y:auto;padding:20px;">
+          <!-- Stats row -->
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                <span style="font-size:10px;color:#64748b;font-weight:500;">Doanh thu hôm nay</span>
+                <div style="width:28px;height:28px;background:#dbeafe;border-radius:7px;display:flex;align-items:center;justify-content:center;">
+                  <div style="width:12px;height:10px;border:1.5px solid #2563eb;border-radius:2px;"></div>
+                </div>
+              </div>
+              <div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1;">3.2M</div>
+              <div style="font-size:9px;color:#16a34a;margin-top:4px;display:flex;align-items:center;gap:2px;">
+                <span>↑</span><span>+12% so hôm qua</span>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                <span style="font-size:10px;color:#64748b;font-weight:500;">Đơn hàng</span>
+                <div style="width:28px;height:28px;background:#dcfce7;border-radius:7px;display:flex;align-items:center;justify-content:center;">
+                  <div style="width:12px;height:10px;border:1.5px solid #16a34a;border-radius:2px;"></div>
+                </div>
+              </div>
+              <div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1;">38</div>
+              <div style="font-size:9px;color:#16a34a;margin-top:4px;display:flex;align-items:center;gap:2px;">
+                <span>↑</span><span>+5 so hôm qua</span>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                <span style="font-size:10px;color:#64748b;font-weight:500;">Công nợ KH</span>
+                <div style="width:28px;height:28px;background:#fef9c3;border-radius:7px;display:flex;align-items:center;justify-content:center;">
+                  <div style="width:12px;height:10px;border:1.5px solid #ca8a04;border-radius:2px;"></div>
+                </div>
+              </div>
+              <div style="font-size:18px;font-weight:800;color:#0f172a;line-height:1;">4.8M</div>
+              <div style="font-size:9px;color:#dc2626;margin-top:4px;display:flex;align-items:center;gap:2px;">
+                <span>↑</span><span>+3 KH mới có nợ</span>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                <span style="font-size:10px;color:#64748b;font-weight:500;">Sắp hết hàng</span>
+                <div style="width:28px;height:28px;background:#fee2e2;border-radius:7px;display:flex;align-items:center;justify-content:center;">
+                  <div style="width:12px;height:10px;border:1.5px solid #dc2626;border-radius:2px;"></div>
+                </div>
+              </div>
+              <div style="font-size:18px;font-weight:800;color:#dc2626;line-height:1;">7</div>
+              <div style="font-size:9px;color:#dc2626;margin-top:4px;">Cần nhập thêm</div>
+            </div>
+          </div>
+
+          <!-- Chart + Recent -->
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;">
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);">
+              <div style="font-size:11px;font-weight:600;color:#0f172a;margin-bottom:10px;">Doanh thu 7 ngày gần đây</div>
+              <div style="height:80px;display:flex;align-items:flex-end;gap:6px;padding:0 4px;">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                  <div style="width:100%;background:linear-gradient(to top,#2563eb,#60a5fa);border-radius:3px 3px 0 0;height:40px;"></div>
+                  <div style="font-size:7px;color:#94a3b8;">T2</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                  <div style="width:100%;background:linear-gradient(to top,#2563eb,#60a5fa);border-radius:3px 3px 0 0;height:55px;"></div>
+                  <div style="font-size:7px;color:#94a3b8;">T3</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                  <div style="width:100%;background:linear-gradient(to top,#2563eb,#60a5fa);border-radius:3px 3px 0 0;height:35px;"></div>
+                  <div style="font-size:7px;color:#94a3b8;">T4</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                  <div style="width:100%;background:linear-gradient(to top,#2563eb,#60a5fa);border-radius:3px 3px 0 0;height:65px;"></div>
+                  <div style="font-size:7px;color:#94a3b8;">T5</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                  <div style="width:100%;background:linear-gradient(to top,#2563eb,#60a5fa);border-radius:3px 3px 0 0;height:50px;"></div>
+                  <div style="font-size:7px;color:#94a3b8;">T6</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                  <div style="width:100%;background:linear-gradient(to top,#2563eb,#60a5fa);border-radius:3px 3px 0 0;height:72px;"></div>
+                  <div style="font-size:7px;color:#94a3b8;">T7</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                  <div style="width:100%;background:linear-gradient(to top,#dbeafe,#93c5fd);border-radius:3px 3px 0 0;height:45px;border:1.5px dashed #2563eb;"></div>
+                  <div style="font-size:7px;color:#2563eb;font-weight:600;">Hôm nay</div>
+                </div>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);">
+              <div style="font-size:11px;font-weight:600;color:#0f172a;margin-bottom:10px;">Đơn mới nhất</div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="width:6px;height:6px;background:#16a34a;border-radius:50%;flex-shrink:0;"></div>
+                  <div style="flex:1;"><div style="font-size:9px;color:#1e293b;font-weight:500;">Nguyễn V. A.</div><div style="font-size:8px;color:#94a3b8;">HD-20260325-038</div></div>
+                  <div style="font-size:9px;font-weight:600;color:#1e293b;">125k</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="width:6px;height:6px;background:#16a34a;border-radius:50%;flex-shrink:0;"></div>
+                  <div style="flex:1;"><div style="font-size:9px;color:#1e293b;font-weight:500;">Trần T. B.</div><div style="font-size:8px;color:#94a3b8;">HD-20260325-037</div></div>
+                  <div style="font-size:9px;font-weight:600;color:#1e293b;">85k</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="width:6px;height:6px;background:#ca8a04;border-radius:50%;flex-shrink:0;"></div>
+                  <div style="flex:1;"><div style="font-size:9px;color:#1e293b;font-weight:500;">Lê V. C.</div><div style="font-size:8px;color:#94a3b8;">HD-20260325-036</div></div>
+                  <div style="font-size:9px;font-weight:600;color:#ca8a04;">200k nợ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mockup" style="max-width:900px;margin:16px auto 0;">
+  <div class="mockup-header">Preview: Sidebar thu gọn (collapsed state ~56px)</div>
+  <div class="mockup-body" style="padding:0;overflow:hidden;border-radius:0 0 8px 8px;">
+    <div style="display:flex;height:200px;background:#f1f5f9;font-family:Inter,sans-serif;">
+      <!-- SIDEBAR COLLAPSED -->
+      <div style="width:56px;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px;flex-shrink:0;">
+        <div style="width:32px;height:32px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:8px;margin-bottom:8px;"></div>
+        <!-- expand button -->
+        <div style="width:36px;height:28px;background:#eff6ff;border:1px solid #dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
+          <div style="width:10px;height:8px;display:flex;flex-direction:column;gap:2px;">
+            <div style="height:1.5px;background:#2563eb;"></div>
+            <div style="height:1.5px;background:#2563eb;width:6px;"></div>
+          </div>
+        </div>
+        <div style="width:36px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+          <div style="width:16px;height:14px;background:#e2e8f0;border-radius:3px;"></div>
+        </div>
+        <div style="width:36px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+          <div style="width:16px;height:14px;background:#e2e8f0;border-radius:3px;"></div>
+        </div>
+        <div style="width:36px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+          <div style="width:16px;height:14px;background:#e2e8f0;border-radius:3px;"></div>
+        </div>
+      </div>
+      <!-- Content -->
+      <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <div style="height:14px;background:#e2e8f0;border-radius:4px;width:50%;"></div>
+        <div style="display:flex;gap:8px;">
+          <div style="flex:1;height:50px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"></div>
+          <div style="flex:1;height:50px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"></div>
+          <div style="flex:1;height:50px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"></div>
+          <div style="flex:1;height:50px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"></div>
+        </div>
+        <div style="flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:8px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin:20px auto;max-width:900px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;">
+  <h3 style="margin:0 0 10px;font-size:13px;color:#0f172a;">Design Tokens sẽ thay đổi</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;font-size:11px;">
+    <div>
+      <div style="font-weight:600;color:#475569;margin-bottom:6px;">Colors</div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:14px;height:14px;background:#0f172a;border-radius:3px;"></div><span>Background: #f1f5f9</span></div>
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:14px;height:14px;background:#fff;border:1px solid #e2e8f0;border-radius:3px;"></div><span>Surface: #ffffff</span></div>
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:14px;height:14px;background:#2563eb;border-radius:3px;"></div><span>Primary: #2563eb</span></div>
+        <div style="display:flex;align-items:center;gap:6px;"><div style="width:14px;height:14px;background:#e2e8f0;border-radius:3px;"></div><span>Border: #e2e8f0</span></div>
+      </div>
+    </div>
+    <div>
+      <div style="font-weight:600;color:#475569;margin-bottom:6px;">Typography</div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div>H1: 24px/800 — trang tiêu đề</div>
+        <div>H2: 18px/700 — section title</div>
+        <div>Body: 14px/400 — nội dung</div>
+        <div>Small: 12px/500 — label, meta</div>
+        <div>Tiny: 10px/400 — hint, badge</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-weight:600;color:#475569;margin-bottom:6px;">Spacing & Radius</div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div>Border radius: 8px (cards), 6px (items)</div>
+        <div>Card padding: 16–20px</div>
+        <div>Page padding: 20–24px</div>
+        <div>Gap giữa cards: 12–16px</div>
+        <div>Shadow: 0 1px 4px rgba(0,0,0,.05)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p style="text-align:center;color:#64748b;font-size:12px;margin-top:8px;">Bạn thấy layout này ổn chưa? Nhắn lại để tôi tiếp tục phần spec.</p>
