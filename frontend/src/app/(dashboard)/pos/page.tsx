@@ -186,15 +186,15 @@ export default function PosPage() {
         </div>
       </header>
 
-      {/* Main content: 2-panel layout */}
-      <main className="flex flex-col md:flex-row flex-1 overflow-hidden">
-        {/* Left panel: product search (60%) */}
-        <div className="flex flex-col h-[55vh] md:h-auto md:w-[60%] min-w-0 border-b md:border-b-0 md:border-r overflow-hidden">
+      {/* Main content: 2-panel layout — fill remaining viewport exactly */}
+      <main className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
+        {/* Left panel: product search */}
+        <div className="flex flex-col flex-1 min-h-0 md:w-[60%] md:flex-none border-b md:border-b-0 md:border-r overflow-hidden">
           <ProductSearch searchInputRef={searchInputRef} />
         </div>
 
-        {/* Right panel: cart (40%) */}
-        <div className="flex flex-col flex-1 md:flex-none md:w-[40%] min-w-0 overflow-hidden">
+        {/* Right panel: cart */}
+        <div className="flex flex-col flex-1 min-h-0 md:w-[40%] md:flex-none overflow-hidden">
           <CartPanel payButtonRef={payButtonRef} />
         </div>
       </main>

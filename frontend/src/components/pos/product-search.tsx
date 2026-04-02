@@ -70,7 +70,7 @@ export function ProductSearch({ searchInputRef }: ProductSearchProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Search bar */}
-      <div className="p-4 border-b bg-white">
+      <div className="p-3 border-b bg-white shrink-0">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
           <Input
@@ -78,7 +78,7 @@ export function ProductSearch({ searchInputRef }: ProductSearchProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm sản phẩm / Quét barcode (F1)"
-            className="pl-10 h-11 text-base"
+            className="pl-10 h-9 text-sm"
             autoFocus
             autoComplete="off"
           />
@@ -90,21 +90,21 @@ export function ProductSearch({ searchInputRef }: ProductSearchProps) {
         </div>
       </div>
 
-      {/* Product grid */}
-      <div className="flex-1 overflow-y-auto p-4">
+      {/* Product grid — scrollable within available space */}
+      <div className="flex-1 min-h-0 overflow-y-auto p-3">
         {(debouncedQuery.length > 0 ? isLoading : allLoading) ? (
-          <div className="grid grid-cols-3 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
             {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-lg" />
+              <Skeleton key={i} className="h-24 rounded-lg" />
             ))}
           </div>
         ) : debouncedQuery.length > 0 && products.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-3">
-            <AlertCircle className="h-10 w-10 opacity-30" />
-            <p className="text-sm">Không tìm thấy sản phẩm nào</p>
+          <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
+            <AlertCircle className="h-8 w-8 opacity-30" />
+            <p className="text-xs">Không tìm thấy sản phẩm nào</p>
           </div>
         ) : (
-          <div className="grid grid-cols-3 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
             {products.map((product) => {
               const unit = defaultUnit(product);
               const stock = getStockStatus(product);
@@ -117,27 +117,27 @@ export function ProductSearch({ searchInputRef }: ProductSearchProps) {
                   onClick={() => !isOutOfStock && handleProductClick(product)}
                   disabled={isOutOfStock}
                   className={cn(
-                    'flex flex-col rounded-lg border p-3 text-left transition-all duration-150',
+                    'flex flex-col rounded-lg border p-2.5 text-left transition-all duration-150',
                     'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
                     isOutOfStock
-                      ? 'border-border shadow-sm bg-muted opacity-60 cursor-not-allowed'
-                      : 'border-border shadow-sm bg-white hover:border-blue-400 hover:shadow-md hover:-translate-y-0.5 cursor-pointer active:scale-[0.97]',
+                      ? 'border-border bg-muted opacity-60 cursor-not-allowed'
+                      : 'border-border bg-white hover:border-blue-400 hover:shadow-md cursor-pointer active:scale-[0.97]',
                   )}
                 >
-                  <div className="flex items-start justify-between gap-1 mb-1">
-                    <Package className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
-                    <Badge variant={stock.variant} className="text-[10px] px-1.5 py-0 shrink-0">
+                  <div className="flex items-start justify-between gap-1 mb-0.5">
+                    <Package className="h-3.5 w-3.5 text-blue-400 shrink-0 mt-0.5" />
+                    <Badge variant={stock.variant} className="text-[9px] px-1 py-0 shrink-0 leading-tight">
                       {stock.label}
                     </Badge>
                   </div>
-                  <p className="text-sm font-semibold leading-tight line-clamp-2 flex-1 mb-2">
+                  <p className="text-xs font-semibold leading-tight line-clamp-2 flex-1 mb-1">
                     {product.name}
                   </p>
                   <div className="mt-auto">
-                    <p className="text-base font-bold text-blue-600 tabular-nums">
+                    <p className="text-sm font-bold text-blue-600 tabular-nums leading-tight">
                       {unit ? formatCurrency(unit.salePrice) : '—'}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[10px] text-muted-foreground leading-tight">
                       {unit?.unitName ?? product.baseUnit}
                       {activeUnits.length > 1 && (
                         <span className="ml-1 text-orange-500">+{activeUnits.length - 1} ĐV</span>
